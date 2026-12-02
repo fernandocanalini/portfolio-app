@@ -246,6 +246,27 @@ select.ctl{padding-right:4px}
   .top{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Hoja de impresión: una página A3 horizontal con lo que muestra el diagrama */
+@page{size:A3 landscape;margin:10mm}
+#psheet{position:absolute;left:-20000px;top:0;width:1500px;visibility:hidden;background:#fff;color:var(--navy);font:400 12px/1.35 var(--font)}
+.ps-h{display:flex;align-items:center;gap:14px;padding:0 0 8px;border-bottom:2px solid var(--navy);margin-bottom:8px}
+.ps-h img{height:40px;width:auto;display:block}
+.ps-h .vr{width:1px;align-self:stretch;background:var(--line)}
+.ps-h h1{margin:0;font:700 24px/28px var(--font)}
+.ps-h p{margin:0;color:var(--ink2);font-size:12px}
+.ps-m{margin-left:auto;text-align:right;display:flex;flex-direction:column;gap:1px;font-size:11px;color:var(--ink2)}
+.ps-m b{font:700 16px/20px var(--font);color:var(--navy)}
+.ps-c{overflow:hidden;border:1px solid var(--line);border-radius:4px}
+.ps-c .inner{position:relative}
+.ps-l{border-top:0;padding:8px 0 0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  body>*:not(#psheet){display:none !important}
+  #psheet{position:static;left:auto;visibility:visible;height:1030px;overflow:hidden;break-inside:avoid;page-break-after:avoid}
+  #psheet,#psheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #psheet .row:hover,#psheet .row.sel,#psheet .row:hover .cl,#psheet .row.sel .cl{background:#fff}
+}
 </style>
 </head>
 <body>
@@ -261,10 +282,11 @@ select.ctl{padding-right:4px}
       <span class="syst" id="syst" role="status" aria-live="polite"><i></i><span id="systx">Sin conexión con GitHub</span></span>
       <button class="btn pri" id="gsave" type="button" title="Guardar los cambios en GitHub y en tu carpeta (Ctrl+S)">Guardar</button>
       <button class="btn" id="gcfg" type="button" title="Conexión con GitHub y carpeta local">Conexión</button>
+      <button class="btn" id="gpdf" type="button" title="Genera una hoja A3 horizontal con lo que estás viendo, lista para guardar como PDF">Imprimir PDF</button>
     </div>
     <div class="tags">
       <span class="src">PMO de BIO4</span>
-      <span class="tag">Prediseño v0.9</span>
+      <span class="tag">Prediseño v0.10</span>
     </div>
   </header>
 
@@ -390,7 +412,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 
 /* ============ Estado ============ */
 const S = {
-  cut:'2026-12-01', from:'2024-10-01', to:'2029-01-01', zoom:1,
+  cut:'2026-12-01', from:'2024-10-01', to:'2029-01-01', zoom:1, vz:1,
   bu:new Set(['BIO4','BG1','BIOELECTRICA']), st:new Set(['ACTIVO','ON HOLD','CANCELADO','CERRADO']), md:new Set(['4F','FTS','FTC']),
   sort:'f1', showDates:false, cascade:false, sel:null, edits:{}
 };
@@ -1057,12 +1079,12 @@ function fieldList(p){
 }
 
 /* ============ Geometría ============ */
-function geom(){
+function geom(wv, z){
   let f = D(S.from), t = D(S.to);
   if(!(t - f > 30*DAY)){ f = D('2024-10-01'); t = D('2029-01-01'); }
-  const avail = Math.max(560, $('chart').clientWidth - LEFT - 14);
+  const avail = Math.max(560, (wv || $('chart').clientWidth/(S.vz || 1)) - LEFT - 14);
   const total = (t - f)/DAY;
-  const ppd = avail/total * S.zoom;
+  const ppd = avail/total * (z || S.zoom);
   return {f, t, ppd, W: total*ppd};
 }
 const X = (ms,g) => (ms - g.f)/DAY * g.ppd;
@@ -1231,16 +1253,21 @@ function rowsHTML(g, list){
   return list.map(p => rowHTML(p, g)).join('');
 }
 
+function chartHTML(g, list, pr){
+  const cm = D(S.cut), cxv = (cm >= g.f && cm <= g.t) ? `<div class="cutline" style="left:${LEFT + X(cm,g)}px"></div>` : '';
+  return headerHTML(g) + `<div class="body"${pr ? '' : ' id="body"'}>${gridHTML(g, list.length*54)}${cxv}${rowsHTML(g, list)}</div>`;
+}
+const VZ = [1, .9, .8, .7, .6, .5];       // tamaños de zoom menor: filas, letras y barras a escala
 function render(){
   const g = geom(), list = visible();
-  const cm = D(S.cut), cxv = (cm >= g.f && cm <= g.t) ? `<div class="cutline" style="left:${LEFT + X(cm,g)}px"></div>` : '';
   const inner = $('inner');
   inner.style.width = (LEFT + g.W) + 'px';
-  inner.innerHTML = headerHTML(g) +
-    `<div class="body" id="body">${gridHTML(g, list.length*54)}${cxv}${rowsHTML(g, list)}</div>`;
+  inner.style.zoom = (S.vz || 1) === 1 ? '' : String(S.vz);
+  inner.innerHTML = chartHTML(g, list);
   renderFilters(); renderLegend(list.length);
   if(S.sel) renderPanel();
-  $('zout').disabled = S.zoom <= 1;
+  $('zout').disabled = S.zoom <= 1 && S.vz <= VZ[VZ.length-1];
+  $('zin').disabled = S.zoom >= 6;
 }
 
 function renderRowsOnly(){
@@ -1422,8 +1449,9 @@ function startDrag(h, e){
 function moveDrag(e){
   const g = geom(), body = $('body'); if(!body) return;
   const b = baseOf(drag.pid), p = eff(b), key = drag.key;
-  const left = body.getBoundingClientRect().left + LEFT;
-  const raw = g.f + ((e.clientX - left)/g.ppd)*DAY;
+  const rb = body.getBoundingClientRect(), kz = rb.width / (LEFT + g.W) || 1;      // escala visual del zoom menor
+  const left = rb.left + LEFT*kz;
+  const raw = g.f + ((e.clientX - left)/(g.ppd*kz))*DAY;
   let nd = Math.round(raw/DAY)*DAY;
   const isOv = OVALL.includes(key);
   const ks = orderedKeys(p), i = ks.indexOf(key);
@@ -1518,6 +1546,52 @@ function exportText(){
   return head.join('\t') + '\n' + rows.join('\n');
 }
 
+/* ============ Imprimir PDF: una hoja A3 horizontal ============ */
+const PW = 1500, PH = 1030;      // área útil de una hoja A3 horizontal con 10 mm de margen (1512 x 1047 px CSS)
+const setTxt = (set, all, nm) => set.size === all.length ? 'todos' : all.filter(v => set.has(v)).map(nm).join(', ');
+let titleOrig = null;
+function buildPrint(){
+  const old = $('psheet'); if(old) old.remove();
+  const list = visible(); if(!list.length) return false;
+  const sh = document.createElement('div'); sh.id = 'psheet';
+  const logo = document.querySelector('.top img'), lg = document.createElement('div');
+  lg.innerHTML = $('legend').innerHTML; const hint = lg.querySelector('.hint'); if(hint) hint.remove();
+  const now = new Date(), hoy = fmt(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  sh.innerHTML = `<div class="ps-h">${logo ? `<img src="${logo.getAttribute('src')}" alt="BIO4">` : ''}<div class="vr"></div>
+      <div><h1>Portfolio Project Time Line</h1><p>Diagrama de Gantt por fases y Status</p></div>
+      <div class="ps-m"><b>Fecha de corte ${fmt(D(S.cut))}</b>
+        <span>${list.length} de ${BASE.length} proyectos · Negocio: ${setTxt(S.bu, BUS, v => v)} · Status: ${setTxt(S.st, ['ACTIVO','ON HOLD','CANCELADO','CERRADO'], v => STN[v])} · Recorrido: ${setTxt(S.md, ['4F','FTS','FTC'], v => MDN[v])}</span>
+        <span>PMO de BIO4 · Emitido el ${hoy}</span></div></div>
+    <div class="ps-c"><div class="inner"></div></div>
+    <div class="ps-l legend">${lg.innerHTML}</div>`;
+  document.body.appendChild(sh);
+  const inn = sh.querySelector('.ps-c .inner');
+  const avH = PH - sh.querySelector('.ps-h').offsetHeight - 8 - sh.querySelector('.ps-l').offsetHeight - 6;
+  let k = 1;
+  const paint = () => { const g = geom(PW/k, 1); inn.style.zoom = ''; inn.style.width = (LEFT + g.W) + 'px'; inn.innerHTML = chartHTML(g, list, true); return inn.offsetHeight; };
+  for(let i=0; i<4; i++){
+    const hh = paint(), nk = Math.max(.3, Math.min(1, avH/hh));
+    if(Math.abs(nk - k) < .002) break;
+    k = nk;
+  }
+  paint(); inn.style.zoom = String(k);
+  sh.dataset.k = k.toFixed(3);
+  if(titleOrig === null) titleOrig = document.title;
+  document.title = 'Portfolio BIO4 - corte ' + S.cut;
+  return true;
+}
+function endPrint(){
+  const sh = $('psheet'); if(sh) sh.remove();
+  if(titleOrig !== null){ document.title = titleOrig; titleOrig = null; }
+}
+function printPdf(){
+  if(!BASE.length){ toast('No hay proyectos cargados para imprimir.', true); return; }
+  if(!buildPrint()){ toast('No hay proyectos visibles con los filtros actuales.', true); return; }
+  window.print();
+}
+window.addEventListener('beforeprint', () => { if(!$('psheet')) buildPrint(); });
+window.addEventListener('afterprint', endPrint);
+
 /* ============ Eventos ============ */
 function bind(){
   const chart = $('chart');
@@ -1555,10 +1629,11 @@ function bind(){
   $('cut').addEventListener('change', e => { if(e.target.value){ S.cut = e.target.value; render(); } });
   $('from').addEventListener('change', e => { if(e.target.value){ S.from = e.target.value; render(); } });
   $('to').addEventListener('change', e => { if(e.target.value){ S.to = e.target.value; render(); } });
-  $('zin').addEventListener('click', () => { S.zoom = Math.min(6, S.zoom*1.25); render(); });
+  $('gpdf').addEventListener('click', printPdf);
+  $('zin').addEventListener('click', () => { if(S.vz < 1) S.vz = VZ[Math.max(0, VZ.indexOf(S.vz) - 1)]; else S.zoom = Math.min(6, S.zoom*1.25); render(); });
   $('newp').addEventListener('click', newProject);
-  $('zout').addEventListener('click', () => { S.zoom = Math.max(1, S.zoom/1.25); render(); });
-  $('zfit').addEventListener('click', () => { S.zoom = 1; render(); });
+  $('zout').addEventListener('click', () => { if(S.zoom > 1.0001) S.zoom = Math.max(1, S.zoom/1.25); else S.vz = VZ[Math.min(VZ.length-1, VZ.indexOf(S.vz) + 1)]; render(); });
+  $('zfit').addEventListener('click', () => { S.zoom = 1; S.vz = 1; render(); });
   $('sort').addEventListener('change', e => { S.sort = e.target.value; render(); });
   $('sdates').addEventListener('change', e => { S.showDates = e.target.checked; render(); });
   $('casc').addEventListener('change', e => { S.cascade = e.target.checked; });
