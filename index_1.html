@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src data:; connect-src https://api.github.com https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'">
+<title>Portfolio Project Time Line BIO4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* Paleta del manual de marca BIO4 2026 (guía de estilo del Dashboard Portfolio Manager).
+   Layout: barra superior, filtros, Gantt con columnas fijas a la izquierda y panel de detalle a la derecha. */
+:root{
+  --navy:#00206E; --blue:#1262D8; --turq:#06BDDD; --green:#25DC54;
+  --amber:#F5A623; --red:#E5484D; --grey:#9AA5B8;
+  --bg:#F2F5FA; --line:#DCE4EF; --ink2:#5B6B88; --ink3:#8A97AE; --band:#E6ECF6;
+  --f1:#A5E4F2; --f2:#06BDDD; --f3:#1262D8; --f4:#00206E;
+  --font:'DM Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--navy);font:400 12px/1.35 var(--font);overflow:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app{height:100%;min-height:720px;display:flex;flex-direction:column;gap:10px;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px}
+
+/* Barra superior */
+.top{display:flex;align-items:center;gap:16px;padding:8px 14px;flex:none}
+.top img{height:38px;width:auto;display:block}
+.top .vr{width:1px;align-self:stretch;background:var(--line)}
+.top h1{margin:0;font:700 22px/26px var(--font)}
+.top p{margin:0;color:var(--ink2);font-size:12px}
+.top .tags{margin-left:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tag{border:1px solid var(--navy);color:var(--navy);border-radius:4px;padding:1px 8px;font:700 11px/16px var(--font);letter-spacing:.04em;text-transform:uppercase}
+.src{color:var(--ink2);font-size:11px}
+
+/* Filtros */
+.tools{position:relative;padding:8px 14px 10px;display:flex;flex-direction:column;gap:10px;flex:none}
+.trow{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+/* New Project: fijo en la esquina superior derecha, a la altura de los controles de la fila superior (8px de margen + 14px de etiqueta + 3px de separación) */
+#newp{position:absolute;top:25px;right:14px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;font-weight:700}
+.trow:first-child{padding-right:146px}
+#newp .pl{font-size:16px;line-height:1;font-weight:700}
+.grp{display:flex;flex-direction:column;gap:3px;min-width:0}
+.grp>label,.grp>span.lb{font-size:11px;color:var(--ink3);line-height:14px}
+.row-c{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink2);cursor:pointer;font-weight:500;font-size:12px;white-space:nowrap}
+.chip:hover{border-color:var(--ink3)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip .n{font-weight:400;opacity:.8}
+.chip .dot{box-shadow:0 0 0 1.5px #fff}
+.ctl{height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 8px;color:var(--navy);font-weight:500;min-width:0}
+input[type=date].ctl{width:128px}
+select.ctl{padding-right:4px}
+.btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--navy)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.sq{width:28px;padding:0;font-weight:700}
+.sw-t{display:inline-flex;align-items:center;gap:6px;height:28px;cursor:pointer;color:var(--navy);font-weight:500;user-select:none}
+.sw-t input{width:15px;height:15px;accent-color:var(--navy);margin:0;cursor:pointer}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 -4px}
+
+/* Zona principal */
+.main{flex:1;min-height:0;display:flex;gap:10px}
+.chartcard{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.chart{flex:1;min-height:320px;overflow:auto;position:relative}
+.inner{position:relative}
+.hdr{position:sticky;top:0;z-index:8;display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.hl{position:sticky;left:0;z-index:9;width:380px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;align-items:flex-end;padding:0 10px 6px 0;color:var(--ink2);font-weight:500;font-size:11px}
+.hl .sp{width:7.5px;margin-right:8px;flex:none}
+.hl .pj{flex:1}
+.hl .stc{width:112px;flex:none}
+.ht{position:relative;flex:none}
+.yr,.qt,.mt{position:absolute;white-space:nowrap;overflow:hidden}
+.yr{top:0;height:24px;background:var(--bg);font:700 12px/24px var(--font);padding-left:8px;border-right:1px solid #fff}
+.yr.ev{background:var(--band)}
+.qt{top:24px;height:20px;font:500 11px/20px var(--font);color:var(--ink3);text-align:center;border-left:1px solid var(--line)}
+.mt{top:44px;height:20px;font:400 11px/20px var(--font);color:var(--ink3);text-align:center;border-left:1px solid var(--line)}
+.cutlbl{position:absolute;transform:translateX(-50%);background:var(--navy);color:#fff;font:700 11px/18px var(--font);padding:0 7px;border-radius:3px;z-index:3;white-space:nowrap}
+.body{position:relative}
+.grid{position:absolute;top:0;bottom:0;pointer-events:none}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.gl.y{background:#C3CFE3}
+.gl.m{background:#EDF1F8}
+.gb{position:absolute;top:0;bottom:0;background:#F7F9FD}
+.cutline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--navy);z-index:2;pointer-events:none}
+.row{display:flex;height:54px;border-bottom:1px solid var(--line);position:relative}
+.row:hover{background:#F7F9FD}
+.row.sel{background:#EEF3FC}
+.cl{position:sticky;left:0;z-index:5;width:380px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;align-items:center;gap:8px;padding-right:10px;cursor:pointer}
+.row:hover .cl{background:#F7F9FD}
+.row.sel .cl{background:#EEF3FC}
+.cl .bu{align-self:stretch;width:7.5px;flex:none}
+.pj{flex:1;min-width:0}
+.pn{font:700 12px/16px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm{font:400 11px/16px var(--font);color:var(--ink2);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.pill{border:1px solid var(--line);border-radius:9px;padding:0 6px;font:500 11px/15px var(--font);color:var(--navy);background:#fff}
+.wn{display:inline-flex;align-items:center;gap:2px;color:var(--navy);font-weight:700;font-size:11px;cursor:help}
+.wn svg{width:13px;height:13px;flex:none}
+.stc{width:112px;flex:none;min-width:0}
+.s1{display:flex;align-items:center;gap:6px;font:500 12px/16px var(--font)}
+.s2{font:400 11px/15px var(--font);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.ct{position:relative;flex:none}
+
+/* Barras */
+.bar{position:absolute;top:16px;height:22px;border-radius:4px;overflow:hidden;z-index:1;display:flex;align-items:center;cursor:pointer}
+.bar .after{position:absolute;top:0;bottom:0;right:0;background:rgba(255,255,255,.58);pointer-events:none}
+.bar.cur{outline:2px solid var(--navy);outline-offset:1px;z-index:2}
+.bar.open{border-top-right-radius:0;border-bottom-right-radius:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.bar.hold{background:repeating-linear-gradient(-45deg,#F5A623 0 5px,#FCD48B 5px 10px)}
+.bar.f23{background:repeating-linear-gradient(-45deg,#06BDDD 0 6px,#1262D8 6px 12px)}
+.bar.bad{display:none}
+.lbl{position:relative;z-index:1;margin-left:10px;font:700 11px/1 var(--font);color:var(--navy);white-space:nowrap;pointer-events:none}
+.lbl.w{color:#fff}
+.lbl.pill2{background:#fff;color:var(--navy);padding:3px 5px;margin-left:6px;border-radius:3px}
+.gr{position:absolute;top:27px;width:14px;height:14px;margin:-7px 0 0 -7px;transform:rotate(45deg);border:2px solid var(--navy);background:#fff;box-shadow:0 0 0 2px #fff;z-index:4;cursor:ew-resize;touch-action:none}
+.gr::after{content:'';position:absolute;inset:-8px}
+.gr.done{background:var(--navy)}
+.gr.est{border-style:dashed;background:#FFF3DC}
+.gr.pend{border-color:var(--amber);border-width:3px}
+.edge{position:absolute;top:15px;width:7px;height:24px;margin-left:-3px;border-radius:3px;background:#fff;border:2px solid var(--navy);z-index:4;cursor:ew-resize;touch-action:none}
+.edge.est{border-style:dashed;background:#FFF3DC}
+.edge::after{content:'';position:absolute;inset:-4px -6px}
+.fin{position:absolute;top:10px;width:4px;height:34px;margin-left:-2px;background:var(--navy);border-radius:2px;box-shadow:0 0 0 1.5px #fff;z-index:4;cursor:ew-resize;touch-action:none}
+.fin::before{content:'';position:absolute;left:4px;top:0;width:10px;height:9px;background:var(--navy);clip-path:polygon(0 0,100% 50%,0 100%)}
+.fin::after{content:'';position:absolute;inset:0 -8px}
+.fin.ghost{background:#fff;border:2px dashed var(--navy);box-shadow:none}
+.fin.ghost::before{display:none}
+.cx{position:absolute;top:27px;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--grey);color:var(--navy);display:grid;place-items:center;font:700 16px/1 var(--font);box-shadow:0 0 0 2px #fff;z-index:4;cursor:ew-resize;touch-action:none}
+.grl{position:absolute;transform:translateX(-50%);font:700 11px/14px var(--font);color:var(--navy);white-space:nowrap;z-index:4;pointer-events:none}
+.dl{position:absolute;top:20px;font:500 11px/14px var(--font);color:var(--ink2);white-space:nowrap;z-index:3;pointer-events:none}
+.nt{position:absolute;top:20px;font:italic 400 11px/14px var(--font);color:var(--ink2);white-space:nowrap;z-index:3;pointer-events:none}
+
+/* Leyenda */
+.legend{flex:none;border-top:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;color:var(--ink2);font-size:11px}
+.legend .lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend b{color:var(--navy);font-weight:700}
+.sw{display:inline-block;width:20px;height:11px;border-radius:3px}
+.sw.pc{background:linear-gradient(90deg,var(--f4) 0 50%,#94A1C2 50% 100%)}
+.sw.hd{background:repeating-linear-gradient(-45deg,#F5A623 0 4px,#FCD48B 4px 8px)}
+.sw.f23{background:repeating-linear-gradient(-45deg,#06BDDD 0 4px,#1262D8 4px 8px)}
+.sw.nd{background:#C5CFE2}
+.mk{display:inline-block;width:11px;height:11px;transform:rotate(45deg);border:2px solid var(--navy);background:#fff;margin:0 2px}
+.mk.done{background:var(--navy)}
+.mk.est{border-style:dashed;background:#FFF3DC}
+.mk.pend{border-color:var(--amber);border-width:3px}
+.mk.cutm{transform:none;width:2px;height:13px;border:0;background:var(--navy);margin:0 4px}
+.mk.flag{transform:none;width:3px;height:14px;border:0;border-radius:2px;background:var(--navy);margin:0 7px 0 4px;position:relative}
+.mk.flag::after{content:'';position:absolute;left:3px;top:0;width:8px;height:7px;background:var(--navy);clip-path:polygon(0 0,100% 50%,0 100%)}
+.mk.cx2{transform:none;width:14px;height:14px;border:0;border-radius:50%;background:var(--grey);color:var(--navy);font:700 12px/14px var(--font);text-align:center}
+.legend .hint{margin-left:auto;color:var(--ink2)}
+
+/* Panel de detalle */
+.panel{width:352px;flex:none;display:none;flex-direction:column;overflow:hidden}
+.panel.on{display:flex}
+.ph{padding:12px 14px 10px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
+.ph .t{flex:1;min-width:0}
+.ph .c{font-size:11px;color:var(--ink2)}
+.ph h2{margin:0;font:700 15px/19px var(--font)}
+.x{border:0;background:none;width:26px;height:26px;border-radius:6px;cursor:pointer;color:var(--ink2);font-size:18px;line-height:1}
+.x:hover{background:var(--bg)}
+.pb{flex:1;overflow:auto;padding:12px 14px 14px;display:flex;flex-direction:column;gap:14px}
+.sec h3{margin:0 0 6px;font:700 11px/14px var(--font);color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.kv{display:flex;flex-wrap:wrap;gap:6px}
+.fld{display:grid;grid-template-columns:1fr 132px;gap:6px 8px;align-items:center}
+.fld.cfg{grid-template-columns:96px 1fr}
+.fld.cfg .ctl{width:100%}
+.fld label{color:var(--navy);font-weight:500}
+.fld small{display:block;color:var(--ink2);font-weight:400;font-size:11px}
+.fld .sq{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.fld .dm{display:inline-block;width:5px;height:5px;border:2px solid var(--navy);transform:rotate(45deg);margin:0 9px 0 1px;vertical-align:1px}
+.fld .ft{margin-top:2px;font-size:11px;line-height:14px;color:var(--ink2)}
+.fld .f{color:var(--ink3)}
+.ctl.fol{color:var(--ink2);font-weight:400}
+.lnk{background:none;border:0;padding:0;margin-left:4px;color:var(--navy);font:inherit;font-size:11px;text-decoration:underline;cursor:pointer}
+.hlp{margin:0 0 8px;color:var(--ink2);font-size:11px;line-height:15px}
+.gap{position:absolute;top:26px;height:0;border-top:2px dotted var(--navy);opacity:.55;z-index:0;pointer-events:none}
+.fld .e{color:var(--navy);font-size:11px;font-weight:700}
+.quote{background:var(--bg);border-radius:6px;padding:8px 10px;color:var(--navy)}
+.quote+.quote{margin-top:6px}
+.quote small{display:block;color:var(--ink2);font-size:11px;margin-bottom:2px}
+.nl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.nl li{display:flex;gap:8px;align-items:flex-start}
+.nl svg{width:14px;height:14px;flex:none;margin-top:2px}
+.pf{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+
+/* Tooltip y diálogo */
+.tip{position:fixed;z-index:100;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:320px;display:none;box-shadow:0 2px 10px rgba(0,32,110,.12)}
+.tip b{display:block;font:700 12px/16px var(--font)}
+.tip .m{color:var(--ink2);font-size:11px}
+.tip .r{margin-top:4px;font-size:12px}
+.tip .q{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);color:var(--ink2);font-size:11px}
+.dlg{position:fixed;inset:0;background:rgba(0,32,110,.35);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.dlg.on{display:flex}
+.dlg .box{width:min(820px,100%);max-height:90%;display:flex;flex-direction:column}
+.dlg .bh{padding:12px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.dlg .bh h2{margin:0;font:700 15px/20px var(--font);flex:1}
+.dlg textarea{margin:12px 14px;min-height:260px;flex:1;border:1px solid var(--line);border-radius:6px;padding:8px;font:400 11px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--navy);resize:none;white-space:pre}
+.dlg .bf{padding:0 14px 12px;display:flex;gap:8px;align-items:center}
+.dlg .bf span{color:var(--ink2);flex:1}
+
+/* Sincronización (GitHub + carpeta local) */
+.sync{display:flex;align-items:center;gap:8px;margin-left:auto}
+.syst{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.syst i{width:8px;height:8px;border-radius:50%;background:var(--grey);flex:none}
+.syst.ok i{background:var(--green)}.syst.dirty i{background:var(--amber)}.syst.err i{background:var(--red)}.syst.busy i{background:var(--blue);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.btn.pri.dirty{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--amber)}
+.chartcard{position:relative}
+.empty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;z-index:5;text-align:center;padding:24px}
+.empty.on{display:flex}
+.empty h2{margin:0;font:700 18px/24px var(--font)}
+.empty p{margin:0;color:var(--ink2);max-width:440px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:8px;padding:9px 14px;font-weight:500;z-index:300;display:none;max-width:min(680px,90vw);box-shadow:0 4px 16px rgba(0,32,110,.3)}
+.toast.on{display:block}
+.toast.err{background:var(--red)}
+.dlg .box.sm{width:min(600px,100%)}
+.cf{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.cf .fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cf label{font-size:11px;color:var(--ink3);text-align:left;align-self:flex-start}
+.cf input[type=text],.cf input[type=password]{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;color:var(--navy);min-width:0;width:100%}
+.cf .two{display:grid;grid-template-columns:1fr 1fr 90px;gap:8px}
+.cf .two2{display:grid;grid-template-columns:1.7fr 1fr;gap:8px}
+.cf h3{margin:8px 0 0;font:700 12px/16px var(--font)}
+.cf h3:first-child{margin-top:0}
+.cf .sub{margin:0;color:var(--ink2);font-size:11px}
+.cf .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cf .st{font-size:11px;color:var(--ink2)}
+.cf .st.bad{color:var(--red)}
+.kl{list-style:none;margin:12px 14px;padding:0;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.kl li{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.kl li b{flex:1}
+.kl label{display:inline-flex;gap:4px;align-items:center;color:var(--navy);font-size:12px;cursor:pointer}
+.kmsg{margin:12px 14px 0;color:var(--ink2)}
+@media (max-width:900px){.sync{margin-left:0;flex-wrap:wrap}}
+
+@media (max-width:900px){
+  .panel{position:fixed;right:12px;top:12px;bottom:12px;z-index:60;width:min(352px,calc(100% - 24px))}
+  .top{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top card">
+    <img src="data:image/png;base64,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" alt="BIO4, liderando la transición energética">
+    <div class="vr"></div>
+    <div>
+      <h1>Portfolio Project Time Line</h1>
+      <p>Diagrama de Gantt por fases y Status</p>
+    </div>
+        <div class="sync">
+      <span class="syst" id="syst" role="status" aria-live="polite"><i></i><span id="systx">Sin conexión con GitHub</span></span>
+      <button class="btn pri" id="gsave" type="button" title="Guardar los cambios en GitHub y en tu carpeta (Ctrl+S)">Guardar</button>
+      <button class="btn" id="gcfg" type="button" title="Conexión con GitHub y carpeta local">Conexión</button>
+    </div>
+    <div class="tags">
+      <span class="src">PMO de BIO4</span>
+      <span class="tag">Prediseño v0.9</span>
+    </div>
+  </header>
+
+  <section class="tools card" aria-label="Filtros y vista">
+   <div class="trow">
+    <div class="grp"><label for="cut">Fecha de corte</label><input id="cut" class="ctl" type="date"></div>
+    <div class="grp"><label for="from">Desde</label><input id="from" class="ctl" type="date"></div>
+    <div class="grp"><label for="to">Hasta</label><input id="to" class="ctl" type="date"></div>
+    <div class="grp"><span class="lb">Zoom</span>
+      <div class="row-c"><button class="btn sq" id="zout" aria-label="Alejar">−</button><button class="btn sq" id="zin" aria-label="Acercar">+</button><button class="btn" id="zfit">Ajustar</button></div></div>
+    <div class="grp"><label for="sort">Orden</label>
+      <select id="sort" class="ctl"><option value="f1">Inicio de F1</option><option value="icp">ICP (mayor a menor)</option><option value="bu">Negocio</option></select></div>
+    <div class="sep"></div>
+    <div class="grp"><span class="lb">Negocio</span><div class="row-c" id="fbu"></div></div>
+    <button class="btn pri" id="newp" type="button" title="Agregar un proyecto nuevo y configurarlo"><span class="pl" aria-hidden="true">+</span>New Project</button>
+   </div>
+   <div class="trow">
+    <div class="grp"><span class="lb">Status</span><div class="row-c" id="fst"></div></div>
+    <div class="grp"><span class="lb">Recorrido</span><div class="row-c" id="fmd"></div></div>
+    <div class="sep"></div>
+    <div class="grp"><span class="lb">Opciones</span>
+      <div class="row-c">
+        <label class="sw-t"><input type="checkbox" id="sdates"> Fechas</label>
+        <label class="sw-t" title="Al ajustar una fase, mueve también las siguientes (o mantener Shift)"><input type="checkbox" id="casc"> Mover siguientes</label>
+      </div></div>
+    <div class="grp"><span class="lb">Cambios</span>
+      <div class="row-c"><button class="btn" id="exp">Exportar fechas</button><button class="btn" id="rst">Restablecer todo</button></div></div>
+   </div>
+  </section>
+
+  <div class="main">
+    <section class="chartcard card" aria-label="Diagrama de Gantt">
+      <div class="empty" id="empty"><h2 id="em_t"></h2><p id="em_p"></p><button class="btn pri" id="em_b" type="button"></button></div>
+      <div class="chart" id="chart"><div class="inner" id="inner"></div></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <aside class="panel card" id="panel" aria-label="Detalle del proyecto"></aside>
+  </div>
+</div>
+
+<div class="dlg" id="cdlg" role="dialog" aria-modal="true" aria-labelledby="cdt">
+  <div class="box card sm">
+    <div class="bh"><h2 id="cdt">Conexión y copia de seguridad</h2><button class="x" id="cdx" aria-label="Cerrar">×</button></div>
+    <div class="cf">
+      <h3>1 · GitHub: repositorio privado con los datos</h3>
+      <p class="sub">Los proyectos viven en un repositorio privado. Esta página no los contiene: sin token queda vacía.</p>
+      <div class="two">
+        <div class="fld"><label for="c_owner">Cuenta u organización</label><input id="c_owner" type="text" autocomplete="off" spellcheck="false" placeholder="ej. bio4"></div>
+        <div class="fld"><label for="c_repo">Repositorio de datos</label><input id="c_repo" type="text" autocomplete="off" spellcheck="false" placeholder="ej. portfolio-datos"></div>
+        <div class="fld"><label for="c_branch">Rama</label><input id="c_branch" type="text" autocomplete="off" spellcheck="false" value="main"></div>
+      </div>
+      <div class="fld"><label for="c_token">Token de acceso (fine-grained, solo ese repositorio, «Contents: Read and write»)</label><input id="c_token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+      <div class="acts"><button class="btn pri" id="c_go" type="button">Conectar y cargar</button><button class="btn" id="c_out" type="button">Cerrar sesión (borra el token)</button><span class="st" id="c_st"></span></div>
+      <h3>2 · Google Drive: copia directa, sin usar tu computadora</h3>
+      <p class="sub">Cada vez que guardás, los archivos de proyecto también se escriben en una carpeta de tu Drive. La página solo ve lo que ella misma crea (permiso «drive.file»). Necesita un Client ID de Google, que se crea una vez (ver guía).</p>
+      <div class="two2">
+        <div class="fld"><label for="g_id">Client ID de Google</label><input id="g_id" type="text" autocomplete="off" spellcheck="false" placeholder="123456789-abc.apps.googleusercontent.com"></div>
+        <div class="fld"><label for="g_name">Carpeta en «Mi unidad»</label><input id="g_name" type="text" autocomplete="off" spellcheck="false" value="BIO4 Portfolio"></div>
+      </div>
+      <div class="acts"><button class="btn pri" id="g_go" type="button">Conectar Drive</button><button class="btn" id="g_all" type="button" style="display:none">Copiar todo a Drive ahora</button><button class="btn" id="g_load" type="button" style="display:none">Cargar desde Drive</button><button class="btn" id="g_out" type="button" style="display:none">Desconectar</button></div>
+      <div class="st" id="g_st"></div>
+      <h3>3 · Importar archivos de proyecto (opcional)</h3>
+      <p class="sub">Para cargar datos iniciales: elegí los archivos .json de proyecto. Quedan sin guardar hasta que apretés Guardar.</p>
+      <div class="acts"><input id="i_file" type="file" accept=".json,application/json" multiple><span class="st" id="i_st"></span></div>
+    </div>
+  </div>
+</div>
+<div class="dlg" id="kdlg" role="dialog" aria-modal="true" aria-labelledby="kdt">
+  <div class="box card sm">
+    <div class="bh"><h2 id="kdt">Otra persona cambió estos proyectos</h2></div>
+    <p class="kmsg">Mientras editabas, estos proyectos se modificaron en GitHub. Elegí qué versión conservar en cada uno.</p>
+    <ul class="kl" id="kl"></ul>
+    <div class="bf"><span></span><button class="btn" id="kno" type="button">Cancelar</button><button class="btn pri" id="kgo" type="button">Continuar y guardar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+  <div class="box card">
+    <div class="bh"><h2 id="dlgt">Fechas actuales del Gantt</h2><button class="x" id="dlgx" aria-label="Cerrar">×</button></div>
+    <textarea id="dlgta" readonly aria-label="Fechas en formato tabla"></textarea>
+    <div class="bf"><span id="dlgmsg">Tabla separada por tabulaciones, lista para pegar en Excel.</span><button class="btn pri" id="dlgcp">Copiar</button></div>
+  </div>
+</div>
+
+<script>
+/* ============ Datos ============
+   La página no trae proyectos: se cargan desde el repositorio privado de datos (ver «Conexión»).
+   Cada proyecto: {id, bu, num, name, icp, st, mode (4F|FTS|FTC|ND), start, gr1, gr2, gr3, fin, ord, ...}. */
+const BASE = [];
+
+/* ============ Constantes ============ */
+const DAY = 86400000, LEFT = 380;
+const COL = {F1:'#A5E4F2',F2:'#06BDDD',F3:'#1262D8',F4:'#00206E',F23:'#1262D8',ND:'#C5CFE2'};
+const PHN = {F1:'F1 · Conceptual',F2:'F2 · Factibilidad',F3:'F3 · Planificación',F4:'F4 · Ejecución',F23:'F2+F3 · Fast Track',ND:'Sin desglose'};
+const PHS = {F1:'F1',F2:'F2',F3:'F3',F4:'F4',F23:'F2+F3',ND:'S/D'};
+const BUC = {BIO4:'#00206E',BG1:'#1262D8',BG2:'#06BDDD',BIOELECTRICA:'#25DC54'};
+const BUS = ['BIO4','BG1','BIOELECTRICA'];
+const STC = {'ACTIVO':'#25DC54','ON HOLD':'#F5A623','CANCELADO':'#9AA5B8','CERRADO':'#00206E'};
+const STN = {'ACTIVO':'Activo','ON HOLD':'On Hold','CANCELADO':'Cancelado','CERRADO':'Cerrado'};
+const MDN = {'4F':'4 fases','FTS':'Fast Track','FTC':'Fast Track Extremo (F1->F4)','ND':'Sin desglose'};
+const MDS = {'4F':'4 fases','FTS':'Fast Track','FTC':'FT extremo','ND':'Sin desglose'};   // versión corta para la fila
+const MDL = {'4F':'4 fases (F1 · F2 · F3 · F4)','FTS':'Fast Track (F2+F3 unificadas)','FTC':'Fast Track Extremo (F1->F4)','ND':'Sin desglose de fases'};
+const KEYS = {'4F':['start','gr1','gr2','gr3','fin'],'FTS':['start','gr1','gr3','fin'],'FTC':['start','gr1','fin'],'ND':['start','fin']};
+/* Inicios de fase: por defecto siguen al GR anterior; si se carga una fecha propia (f2s, f3s, f4s) la fase arranca ahí y queda una brecha (o superposición) */
+const KN = {start:'Inicio F1',gr1:'GR1',gr2:'GR2',gr3:'GR3',f2s:'Inicio F2',f3s:'Inicio F3',f4s:'Inicio F4',fin:'Cierre'};
+const knm = (k, p) => (k==='f2s' && p && p.mode==='FTS') ? 'Inicio F2+F3' : KN[k];
+const OVALL = ['f2s','f3s','f4s'];
+const OVK = {'4F':['f2s','f3s','f4s'],'FTS':['f2s','f4s'],'FTC':['f4s'],'ND':[]};
+const OVEND = (p,k) => k==='f2s' ? (p.mode==='FTS' ? 'gr3' : 'gr2') : k==='f3s' ? 'gr3' : 'fin';   // GR que cierra la fase que arranca en k
+const OVDEF = (p,k) => k==='f2s' ? 'gr1' : k==='f3s' ? 'gr2' : (p.mode==='FTC' ? 'gr1' : 'gr3');   // GR anterior, al que sigue por defecto
+const ovKeys = p => OVK[p.mode].filter(k => p[k]);
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+const D = s => s ? Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) : null;
+const iso = ms => new Date(ms).toISOString().slice(0,10);
+const p2 = n => String(n).padStart(2,'0');
+const fmt = ms => { const d = new Date(ms); return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1)+'/'+d.getUTCFullYear(); };
+const fmtS = ms => { const d = new Date(ms); return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1)+'/'+String(d.getUTCFullYear()).slice(2); };
+const nDays = (a,b) => Math.round((b-a)/DAY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============ Estado ============ */
+const S = {
+  cut:'2026-12-01', from:'2024-10-01', to:'2029-01-01', zoom:1,
+  bu:new Set(['BIO4','BG1','BIOELECTRICA']), st:new Set(['ACTIVO','ON HOLD','CANCELADO','CERRADO']), md:new Set(['4F','FTS','FTC']),
+  sort:'f1', showDates:false, cascade:false, sel:null, edits:{}
+};
+/* ============ Persistencia: GitHub (repositorio privado) + copia directa en Google Drive ============
+   Un archivo por proyecto: proyectos/<id>.json = {v, base, edits}.
+   «Guardar» hace UN commit con los proyectos modificados y escribe esos mismos archivos en una carpeta de Drive (API de Drive).
+   Esta página no contiene datos de proyectos: se leen del repositorio privado con el token del usuario. */
+const CFGK = 'bio4-gh-cfg', DRAFTK = 'bio4-gh-draft', CACHEK = 'bio4-gh-cache', DPENDK = 'bio4-gh-dpend';
+const G = {cfg:{owner:'', repo:'', branch:'main', token:'', gid:'', gname:'BIO4 Portfolio', gfid:'', gmail:''}, head:null, tree:null, shas:{}, saved:{}, dirty:new Set(),
+           dpend:new Set(), conn:'off', busy:false, last:'', pulledAt:0, msg:''};
+
+const stable = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v))
+  ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+const recOf = b => { const r = {v:1, base:b}; const e = S.edits[b.id]; if(e && Object.keys(e).length) r.edits = e; return r; };
+const fileOf = id => 'proyectos/' + String(id).replace(/[^A-Za-z0-9._-]/g, '_') + '.json';
+const fileText = b => JSON.stringify(recOf(b), null, 2) + '\n';
+const sortBase = () => BASE.sort((a, b) => (a.ord == null ? 1e9 : a.ord) - (b.ord == null ? 1e9 : b.ord));
+const repoKey = () => G.cfg.owner + '/' + G.cfg.repo + '@' + G.cfg.branch;
+const persistCfg = () => { try{ localStorage.setItem(CFGK, JSON.stringify(G.cfg)); }catch(e){} };
+const persistDpend = () => { try{ if(G.dpend.size) localStorage.setItem(DPENDK, JSON.stringify(Array.from(G.dpend))); else localStorage.removeItem(DPENDK); }catch(e){} };
+const hhmm = () => new Date().toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+
+function save(){            // se llama después de cada cambio: recalcula qué proyectos quedaron sin guardar
+  recompute();
+  try{
+    if(G.dirty.size){
+      const dirty = {}, shas = {};
+      G.dirty.forEach(id => { const b = baseOf(id); dirty[id] = b ? recOf(b) : null; shas[id] = G.shas[id] || null; });
+      localStorage.setItem(DRAFTK, JSON.stringify({repo:repoKey(), dirty, shas}));   // borrador: sobrevive a un F5
+    } else localStorage.removeItem(DRAFTK);
+  }catch(e){}
+  paintSync();
+}
+function recompute(){
+  const cur = {};
+  BASE.forEach(b => { cur[b.id] = stable(recOf(b)); });
+  const d = new Set();
+  for(const id in cur) if(G.saved[id] !== cur[id]) d.add(id);
+  for(const id in G.saved) if(!(id in cur)) d.add(id);
+  G.dirty = d;
+}
+
+/* ---- API de GitHub ---- */
+const b64 = s => new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g, '')), c => c.charCodeAt(0)));
+const brPath = () => G.cfg.branch.split('/').map(encodeURIComponent).join('/');
+function ghMsg(s, m){
+  const x = m ? ' (' + s + ': ' + m + ')' : ' (' + s + ')';
+  return s === 401 ? 'El token no es válido o venció (401).'
+    : s === 403 ? 'El token no tiene permiso «Contents: Read and write» sobre ese repositorio, o se superó el límite' + x + '.'
+    : s === 404 ? 'No se encontró el repositorio o la rama, o el token no tiene acceso a él. Si el repositorio está vacío, creá un archivo README primero (404).'
+    : s === 409 ? 'GitHub informa un conflicto o un repositorio vacío' + x + '.'
+    : s === 422 ? 'GitHub rechazó la operación' + x + '.' : 'GitHub respondió con un error' + x + '.';
+}
+async function gh(method, path, body){
+  const c = G.cfg;
+  const r = await fetch('https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + path, {
+    method, cache:'no-store',
+    headers:Object.assign({Accept:'application/vnd.github+json', Authorization:'Bearer ' + c.token}, body ? {'Content-Type':'application/json'} : {}),
+    body: body ? JSON.stringify(body) : undefined});
+  if(!r.ok){
+    let m = ''; try{ m = (await r.json()).message || ''; }catch(e){}
+    const e = new Error(ghMsg(r.status, m)); e.status = r.status; throw e;
+  }
+  return r.status === 204 ? null : r.json();
+}
+
+/* ---- Copia en el navegador (para abrir sin conexión y para no volver a bajar archivos que no cambiaron) ---- */
+function readCache(){ try{ const c = JSON.parse(localStorage.getItem(CACHEK) || 'null'); return (c && c.repo === repoKey()) ? c : {}; }catch(e){ return {}; } }
+function writeCache(head, tree, files){   // files: [{path, sha, text}]
+  try{ localStorage.setItem(CACHEK, JSON.stringify({repo:repoKey(), head, tree, files})); }catch(e){}
+}
+function cacheFromState(){
+  return BASE.map(b => ({path:fileOf(b.id), sha:G.shas[b.id] || null, text:fileText(b)}));
+}
+
+/* ---- Lectura ---- */
+async function fetchRemote(){
+  const ref = await gh('GET', '/git/ref/heads/' + brPath());
+  const head = ref.object.sha;
+  const cm = await gh('GET', '/git/commits/' + head);
+  const t = await gh('GET', '/git/trees/' + cm.tree.sha + '?recursive=1');
+  const ents = t.tree.filter(e => e.type === 'blob' && /^proyectos\/[^/]+\.json$/.test(e.path));
+  const have = {}; (readCache().files || []).forEach(f => { if(f.sha) have[f.sha] = f.text; });
+  const blobs = {}, todo = [];
+  ents.forEach(e => { if(have[e.sha] != null) blobs[e.sha] = have[e.sha]; else todo.push(e); });
+  let i = 0;
+  const worker = async () => { while(i < todo.length){ const e = todo[i++]; blobs[e.sha] = b64((await gh('GET', '/git/blobs/' + e.sha)).content); } };
+  await Promise.all(Array.from({length:Math.min(6, todo.length)}, worker));
+  const files = [];
+  ents.forEach(e => { try{ const r = JSON.parse(blobs[e.sha]); if(r && r.base && r.base.id) files.push({path:e.path, sha:e.sha, rec:r, text:blobs[e.sha]}); }catch(x){} });
+  return {head, tree:cm.tree.sha, files};
+}
+function applyRemote(res){
+  BASE.length = 0; S.edits = {}; G.shas = {}; G.saved = {};
+  res.files.forEach((f, i) => {
+    const r = f.rec; if(r.base.ord == null) r.base.ord = i + 1;
+    BASE.push(r.base);
+    if(r.edits && Object.keys(r.edits).length) S.edits[r.base.id] = r.edits;
+    G.shas[r.base.id] = f.sha;
+  });
+  sortBase();
+  BASE.forEach(b => { G.saved[b.id] = stable(recOf(b)); });
+  G.head = res.head; G.tree = res.tree;
+  if(S.sel && !baseOf(S.sel)){ S.sel = null; $('panel').classList.remove('on'); }
+}
+function applyDraft(){        // cambios sin guardar de la sesión anterior (solo si el proyecto no cambió en GitHub mientras tanto)
+  let d = null; try{ d = JSON.parse(localStorage.getItem(DRAFTK) || 'null'); }catch(e){}
+  if(!d || d.repo !== repoKey()) return null;
+  let n = 0; const skipped = [];
+  for(const id in d.dirty){
+    if((G.shas[id] || null) !== ((d.shas || {})[id] || null)){ skipped.push(id); continue; }
+    const r = d.dirty[id], i = BASE.findIndex(b => b.id === id);
+    if(r === null){ if(i >= 0){ BASE.splice(i, 1); delete S.edits[id]; n++; } continue; }
+    if(i >= 0) BASE[i] = r.base; else BASE.push(r.base);
+    if(r.edits) S.edits[id] = r.edits; else delete S.edits[id];
+    n++;
+  }
+  sortBase(); recompute();
+  return {n, skipped};
+}
+async function pull(){
+  if(!G.cfg.token || G.busy) return false;
+  G.busy = true; paintSync('Cargando desde GitHub…');
+  let ok = false;
+  try{
+    const res = await fetchRemote();
+    applyRemote(res); writeCache(res.head, res.tree, res.files.map(f => ({path:f.path, sha:f.sha, text:f.text})));
+    G.conn = 'ok'; G.pulledAt = Date.now(); G.msg = ''; ok = true;
+    const dr = applyDraft();
+    if(dr && dr.skipped.length) toast('Se descartó el borrador de ' + dr.skipped.length + ' proyecto(s) que cambiaron en GitHub: ' + dr.skipped.join(', '), true);
+    else if(dr && dr.n) toast('Se recuperaron ' + dr.n + ' cambio(s) sin guardar de la sesión anterior.');
+  }catch(e){
+    if(e.status){ G.conn = 'err'; G.msg = e.message; toast(e.message, true); }
+    else { G.conn = 'offline'; G.msg = 'Sin conexión con GitHub'; await loadFallback(); }
+  }
+  G.busy = false; render(); paintSync();
+  return ok;
+}
+async function loadFallback(){
+  const c = readCache();
+  if(c.files && c.files.length){
+    const files = []; c.files.forEach(f => { try{ files.push({path:f.path, sha:f.sha, rec:JSON.parse(f.text), text:f.text}); }catch(e){} });
+    applyRemote({head:c.head, tree:c.tree, files}); applyDraft();
+    toast('Sin conexión con GitHub: se muestra la última copia cargada. Podés seguir editando; al guardar se copia a Drive y se sube a GitHub cuando haya conexión.', true);
+    return;
+  }
+  toast('Sin conexión con GitHub y sin copia en este navegador para mostrar.', true);
+}
+
+/* ---- Escritura: un commit con todos los proyectos modificados ---- */
+function adopt(id, r, sha){
+  const i = BASE.findIndex(b => b.id === id);
+  if(i >= 0) BASE[i] = r.base; else BASE.push(r.base);
+  if(r.edits && Object.keys(r.edits).length) S.edits[id] = r.edits; else delete S.edits[id];
+  sortBase(); G.shas[id] = sha; G.saved[id] = stable(recOf(baseOf(id)));
+}
+function dropLocal(id){
+  const i = BASE.findIndex(b => b.id === id); if(i >= 0) BASE.splice(i, 1);
+  delete S.edits[id]; delete G.shas[id]; delete G.saved[id];
+}
+function askConflicts(ids){
+  return new Promise(res => {
+    $('kl').innerHTML = ids.map((id, i) => {
+      const b = baseOf(id), nm = b ? eff(b).name : id;
+      return '<li><b>' + esc(nm) + '</b><label><input type="radio" name="k' + i + '" value="mine" checked> Mantener la mía</label>'
+           + '<label><input type="radio" name="k' + i + '" value="theirs"> Usar la de GitHub</label></li>';
+    }).join('');
+    $('kdlg').classList.add('on');
+    const done = v => { $('kdlg').classList.remove('on'); $('kgo').onclick = $('kno').onclick = null; res(v); };
+    $('kgo').onclick = () => { const o = {}; ids.forEach((id, i) => { const r = document.querySelector('input[name="k' + i + '"]:checked'); o[id] = r ? r.value : 'mine'; }); done(o); };
+    $('kno').onclick = () => done(null);
+  });
+}
+function commitMsg(ids){
+  const n = ids.length;
+  return 'Portfolio: ' + n + ' proyecto' + (n > 1 ? 's' : '') + ' (' + ids.slice(0, 4).join(', ') + (n > 4 ? ' y ' + (n - 4) + ' más' : '') + ')';
+}
+async function commitRemote(ids){
+  ids = ids.slice(); let moved = false;
+  for(let attempt = 0; attempt < 3; attempt++){
+    const head = (await gh('GET', '/git/ref/heads/' + brPath())).object.sha;
+    let tree = G.tree;
+    if(head !== G.head){
+      moved = true;
+      const cm = await gh('GET', '/git/commits/' + head); tree = cm.tree.sha;
+      const t = await gh('GET', '/git/trees/' + tree + '?recursive=1');
+      const rs = {}; t.tree.forEach(e => { if(e.type === 'blob') rs[e.path] = e.sha; });
+      const conf = ids.filter(id => (rs[fileOf(id)] || null) !== (G.shas[id] || null));
+      if(conf.length){
+        const dec = await askConflicts(conf);
+        if(!dec) return {cancelled:true};
+        for(const id of conf){
+          if(dec[id] === 'theirs'){
+            ids.splice(ids.indexOf(id), 1);
+            const sha = rs[fileOf(id)];
+            if(sha) adopt(id, JSON.parse(b64((await gh('GET', '/git/blobs/' + sha)).content)), sha); else dropLocal(id);
+          } else G.shas[id] = rs[fileOf(id)] || null;        // se queda con la mía y pisa la de GitHub
+        }
+      }
+      if(!ids.length) return {n:0, moved:true};
+    }
+    const entries = ids.map(id => { const b = baseOf(id), p = fileOf(id);
+      return b ? {path:p, mode:'100644', type:'blob', content:fileText(b)} : {path:p, mode:'100644', type:'blob', sha:null}; });
+    const nt = await gh('POST', '/git/trees', {base_tree:tree, tree:entries});
+    const nc = await gh('POST', '/git/commits', {message:commitMsg(ids), tree:nt.sha, parents:[head]});
+    try{ await gh('PATCH', '/git/refs/heads/' + brPath(), {sha:nc.sha, force:false}); }
+    catch(e){ if(e.status === 422 && attempt < 2){ G.head = null; continue; } throw e; }     // alguien guardó en el medio: reintenta con lo último
+    const sh = {}; (nt.tree || []).forEach(e => { sh[e.path] = e.sha; });
+    ids.forEach(id => { const b = baseOf(id);
+      if(b){ G.shas[id] = sh[fileOf(id)] || G.shas[id] || null; G.saved[id] = stable(recOf(b)); } else { delete G.shas[id]; delete G.saved[id]; } });
+    G.head = nc.sha; G.tree = nt.sha;
+    writeCache(G.head, G.tree, cacheFromState());
+    return {n:ids.length, commit:nc.sha, moved};
+  }
+  throw new Error('No se pudo guardar: otra persona estaba guardando al mismo tiempo. Probá de nuevo.');
+}
+
+/* ---- Google Drive: inicio de sesión (Google Identity Services) y API REST ---- */
+const GSCOPE = 'https://www.googleapis.com/auth/drive.file';      // solo ve los archivos que esta página crea
+let gTok = null, gExp = 0, gsiP = null;
+const driveOn = () => /\.apps\.googleusercontent\.com$/.test(G.cfg.gid || '');
+const driveName = id => fileOf(id).slice('proyectos/'.length);
+function loadGsi(){
+  if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  if(!gsiP) gsiP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => ok(); s.onerror = () => { gsiP = null; no(new Error('No se pudo cargar el inicio de sesión de Google.')); }; document.head.appendChild(s); });
+  return gsiP;
+}
+function gToken(){                  // hay que llamarla desde un clic: si hace falta, abre la ventana de Google
+  if(gTok && Date.now() < gExp - 60000) return Promise.resolve(gTok);
+  const go = () => new Promise((ok, no) => {
+    const c = google.accounts.oauth2.initTokenClient({
+      client_id:G.cfg.gid, scope:GSCOPE, hint:G.cfg.gmail || undefined,
+      callback:r => { if(r && r.access_token){ gTok = r.access_token; gExp = Date.now() + (r.expires_in || 3600) * 1000; ok(gTok); } else no(new Error('Google no autorizó el acceso' + (r && (r.error_description || r.error) ? ': ' + (r.error_description || r.error) : '') + '.')); },
+      error_callback:e => no(new Error(e && e.type === 'popup_closed' ? 'Se cerró la ventana de Google antes de autorizar.' : e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google: permití las ventanas emergentes de este sitio.' : 'No se pudo autorizar con Google.'))});
+    c.requestAccessToken();
+  });
+  return (window.google && google.accounts && google.accounts.oauth2) ? go() : loadGsi().then(go);
+}
+function gdMsg(s, m){
+  return s === 401 ? 'La sesión de Google venció: volvé a guardar.'
+    : s === 403 ? 'Google rechazó el acceso' + (m ? ': ' + m : '') + ' (403). Revisá que la API de Google Drive esté habilitada en el proyecto de Google Cloud.'
+    : s === 404 ? 'No se encontró el archivo o la carpeta en Drive (404).'
+    : 'Google Drive respondió con un error' + (m ? ': ' + m : '') + ' (' + s + ').';
+}
+async function gdFetch(method, path, body, ctype){
+  if(!gTok) throw new Error('Falta autorizar Google Drive.');
+  const r = await fetch('https://www.googleapis.com' + path, {method, cache:'no-store', body, headers:Object.assign({Authorization:'Bearer ' + gTok}, ctype ? {'Content-Type':ctype} : {})});
+  if(!r.ok){
+    let m = ''; try{ m = ((await r.json()).error || {}).message || ''; }catch(e){}
+    if(r.status === 401) gTok = null;
+    const e = new Error(gdMsg(r.status, m)); e.status = r.status; throw e;
+  }
+  return r;
+}
+const gd = async (method, path, obj) => (await gdFetch(method, path, obj ? JSON.stringify(obj) : undefined, obj ? 'application/json' : undefined)).json();
+const fq = s => encodeURIComponent(s);
+const gerr = e => (e && e.status) ? e.message : (e instanceof TypeError ? 'sin conexión con Google Drive.' : ((e && e.message) || String(e)));
+async function ensureFolder(){      // la carpeta se crea en «Mi unidad» la primera vez; después se reutiliza
+  const prev = G.cfg.gfid || '';
+  if(prev){
+    try{ const f = await gd('GET', '/drive/v3/files/' + fq(prev) + '?fields=id,trashed&supportsAllDrives=true'); if(!f.trashed) return {id:f.id, fresh:false}; }
+    catch(e){ if(e.status !== 404) throw e; }
+  }
+  const nm = G.cfg.gname || 'BIO4 Portfolio';
+  const q = "name='" + nm.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  const l = await gd('GET', '/drive/v3/files?q=' + fq(q) + '&fields=' + fq('files(id,name)') + '&spaces=drive&supportsAllDrives=true&includeItemsFromAllDrives=true');
+  let id = l.files && l.files[0] && l.files[0].id;
+  if(!id) id = (await gd('POST', '/drive/v3/files?fields=id&supportsAllDrives=true', {name:nm, mimeType:'application/vnd.google-apps.folder'})).id;
+  G.cfg.gfid = id; persistCfg();
+  return {id, fresh:id !== prev};     // carpeta nueva o distinta: se escribe todo
+}
+async function listFolder(fid){
+  const q = "'" + fid + "' in parents and trashed=false", out = {}; let pt = '';
+  do{
+    const j = await gd('GET', '/drive/v3/files?q=' + fq(q) + '&fields=' + fq('nextPageToken,files(id,name)') + '&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true' + (pt ? '&pageToken=' + fq(pt) : ''));
+    (j.files || []).forEach(f => { if(!out[f.name]) out[f.name] = f.id; });
+    pt = j.nextPageToken || '';
+  }while(pt);
+  return out;
+}
+async function dPut(fid, name, text, existing){
+  if(existing) return gdFetch('PATCH', '/upload/drive/v3/files/' + fq(existing) + '?uploadType=media&supportsAllDrives=true&fields=id', text, 'application/json; charset=UTF-8');
+  const bd = 'bio4' + Math.random().toString(36).slice(2);
+  const body = '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({name, parents:[fid], mimeType:'application/json'})
+             + '\r\n--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + text + '\r\n--' + bd + '--';
+  return gdFetch('POST', '/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id', body, 'multipart/related; boundary=' + bd);
+}
+const dTrash = id => gd('PATCH', '/drive/v3/files/' + fq(id) + '?supportsAllDrives=true', {trashed:true});     // a la papelera de Drive, no se borra para siempre
+async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({length:Math.min(n, items.length)}, async () => { while(i < items.length) await fn(items[i++]); })); }
+async function writeDrive(ids){
+  if(!driveOn()) return 'none';
+  if(!gTok) return 'auth:Falta autorizar Google Drive.';
+  try{
+    const f = await ensureFolder();
+    if(f.fresh) ids = BASE.map(b => b.id).concat(ids.filter(id => !baseOf(id)));
+    const have = await listFolder(f.id);
+    await pool(ids, 4, async id => { const nm = driveName(id), b = baseOf(id);
+      if(b) await dPut(f.id, nm, fileText(b), have[nm]); else if(have[nm]) await dTrash(have[nm]); });
+    await dPut(f.id, '_ultimo-guardado.json', JSON.stringify({guardado:new Date().toISOString(), proyectos:BASE.length, repo:G.cfg.owner + '/' + G.cfg.repo, rama:G.cfg.branch}, null, 2) + '\n', have['_ultimo-guardado.json']);
+    return 'ok';
+  }catch(e){ return 'err:' + gerr(e); }
+}
+async function readDrive(){
+  const f = await ensureFolder(), have = await listFolder(f.id), out = [];
+  await pool(Object.keys(have).filter(n => /\.json$/i.test(n) && n[0] !== '_'), 6, async n => {
+    try{ const r = JSON.parse(await (await gdFetch('GET', '/drive/v3/files/' + fq(have[n]) + '?alt=media&supportsAllDrives=true')).text()); if(r && r.base && r.base.id) out.push(r); }catch(e){ if(e.status) throw e; }
+  });
+  return out;
+}
+async function driveFlush(ids){     // llamar desde un clic (copia completa, o ids concretos)
+  const tp = gToken().then(() => null, e => e);
+  G.busy = true; paintSync('Guardando en Drive…');
+  let r; try{ const ge = await tp; r = ge ? 'auth:' + ge.message : await writeDrive(ids); }finally{ G.busy = false; }
+  if(r === 'ok') G.dpend = new Set(); else if(driveOn()) ids.forEach(id => G.dpend.add(id));
+  persistDpend(); paintSync();
+  return r;
+}
+const drvText = r => r === 'ok' ? 'Drive ✓' : /^auth:/.test(r) ? 'Drive: ' + r.slice(5) : 'Drive: ' + String(r).replace(/^err:/, '');
+async function loadFromDrive(){
+  if(G.busy || !driveOn()) return;
+  if(G.dirty.size && !confirm('Hay cambios sin guardar que se reemplazan por lo que hay en Drive. ¿Continuar?')) return;
+  const tp = gToken().then(() => null, e => e);
+  G.busy = true; paintSync('Leyendo Drive…');
+  let recs = null, err = '';
+  try{ const ge = await tp; if(ge) err = ge.message; else recs = await readDrive(); }catch(e){ err = gerr(e); }
+  G.busy = false;
+  if(err){ toast('No se pudo leer Drive: ' + err, true); paintSync(); return recs; }
+  if(!recs.length){ toast('La carpeta de Drive no tiene archivos de proyecto.', true); paintSync(); return recs; }
+  if(G.cfg.token){ importRecs(recs); toast('Se leyeron ' + recs.length + ' proyectos de Drive. Apretá Guardar para subirlos a GitHub.'); }
+  else { applyRemote({head:null, tree:null, files:recs.map(r => ({path:'', sha:null, rec:r}))}); G.dirty = new Set(); render(); paintSync(); toast('Se cargaron ' + recs.length + ' proyectos desde Drive.'); }
+  return recs;
+}
+
+/* ---- Importar ---- */
+function importRecs(recs){
+  let n = 0;
+  recs.forEach(r => {
+    if(!r || !r.base || !r.base.id) return;
+    const id = r.base.id, i = BASE.findIndex(b => b.id === id);
+    if(i >= 0) BASE[i] = r.base; else BASE.push(r.base);
+    if(r.edits && Object.keys(r.edits).length) S.edits[id] = r.edits; else delete S.edits[id];
+    n++;
+  });
+  BASE.forEach((b, i) => { if(b.ord == null) b.ord = i + 1; });
+  sortBase(); save(); render();
+  return n;
+}
+
+/* ---- Guardar ---- */
+async function saveAll(){
+  if(G.busy) return;
+  recompute();
+  const ids = Array.from(G.dirty), dids = Array.from(new Set(ids.concat(Array.from(G.dpend))));
+  if(!dids.length){ toast('No hay cambios para guardar.'); return; }
+  if(!G.cfg.token && !driveOn()){ toast('Todavía no hay a dónde guardar: conectá GitHub o Google Drive.', true); openCfg(); return; }
+  G.busy = true; paintSync('Guardando…');
+  const dp = driveOn() ? gToken().then(() => null, e => e) : Promise.resolve(null);     // primero, mientras vale el clic: si hace falta abre la ventana de Google
+  let rem = null, err = null, drv = 'none';
+  try{
+    if(G.cfg.token && ids.length){ try{ rem = await commitRemote(ids); }catch(e){ err = e; } }
+    if(rem && rem.cancelled){ G.busy = false; paintSync(); toast('Guardado cancelado. Los cambios siguen sin guardar.'); return; }
+    if(driveOn()){ const ge = await dp; drv = ge ? 'auth:' + ge.message : await writeDrive(dids); }
+  }finally{ G.busy = false; }
+  if(driveOn()){ if(drv === 'ok') G.dpend = new Set(); else dids.forEach(id => G.dpend.add(id)); persistDpend(); }
+  if(!G.cfg.token && drv === 'ok'){ ids.forEach(id => { const b = baseOf(id); if(b) G.saved[id] = stable(recOf(b)); else delete G.saved[id]; }); }
+  if(err){ if(err.status){ G.conn = 'err'; G.msg = err.message; } else { G.conn = 'offline'; G.msg = 'Sin conexión con GitHub'; } }
+  else if(G.cfg.token && rem) G.conn = 'ok';
+  if(!err && (G.cfg.token || drv === 'ok')) G.last = hhmm();
+  save();                                           // recalcula pendientes, limpia el borrador y repinta
+  const parts = [];
+  if(G.cfg.token && (ids.length || err)) parts.push(err ? 'NO se subió a GitHub (' + (err.status ? err.message : 'sin conexión') + ')' : 'GitHub ✓ ' + (rem && rem.commit ? rem.commit.slice(0, 7) : 'actualizado'));
+  if(drv !== 'none') parts.push(drvText(drv));
+  const bad = !!err || (drv !== 'none' && drv !== 'ok');
+  toast((bad ? 'Guardado con avisos: ' : 'Guardado: ') + parts.join(' · '), bad);
+  if(rem && rem.moved && !err){ await pull(); }       // alguien más había guardado: trae sus cambios
+}
+
+/* ---- Interfaz ---- */
+let ttm = null;
+function toast(m, bad){
+  const t = $('toast'); t.textContent = m; t.className = 'toast on' + (bad ? ' err' : '');
+  clearTimeout(ttm); ttm = setTimeout(() => t.classList.remove('on'), bad ? 10000 : 5000);
+}
+function paintSync(msg){
+  const n = G.dirty.size, hasTok = !!G.cfg.token, dOn = driveOn(), dp = G.dpend.size;
+  let cls = '', t;
+  if(G.busy){ cls = 'busy'; t = msg || 'Trabajando…'; }
+  else if(!hasTok){ t = BASE.length ? (dOn ? 'Solo Drive' : 'Sin GitHub') + (n ? ' · ' + n + ' sin guardar' : '') : (dOn ? 'Drive conectado' : 'Sin conexión con GitHub'); cls = n ? 'dirty' : ''; }
+  else if(G.conn === 'err'){ cls = 'err'; t = 'Error de conexión'; }
+  else if(G.conn === 'offline'){ cls = n ? 'dirty' : 'err'; t = 'Sin conexión' + (n ? ' · ' + n + ' sin guardar' : ' · copia local'); }
+  else if(n){ cls = 'dirty'; t = n + ' proyecto' + (n > 1 ? 's' : '') + ' sin guardar'; }
+  else if(dp){ cls = 'dirty'; t = 'Drive: ' + dp + ' pendiente' + (dp > 1 ? 's' : ''); }
+  else { cls = 'ok'; t = G.last ? 'Guardado · ' + G.last : 'Sincronizado con GitHub'; }
+  $('syst').className = 'syst ' + cls; $('systx').textContent = t; $('syst').title = G.msg || t;
+  $('gsave').classList.toggle('dirty', (n > 0 || dp > 0) && !G.busy); $('gsave').disabled = G.busy;
+  const em = $('empty'), none = BASE.length === 0;
+  em.classList.toggle('on', none);
+  if(none){
+    const a = G.busy ? ['Cargando proyectos…', 'Leyendo los datos.', ''] :
+      !hasTok && dOn ? ['Cargá tus proyectos desde Drive', 'Google Drive está conectado. Apretá el botón para leer la carpeta «' + (G.cfg.gname || 'BIO4 Portfolio') + '» (la primera vez se abre una ventana de Google).', 'Cargar desde Drive'] :
+      !hasTok ? ['Conectá la página con tu repositorio de datos', 'Esta página no contiene datos de proyectos: se leen de un repositorio privado de GitHub con tu token.', 'Conectar con GitHub'] :
+      G.conn === 'err' ? ['No se pudo cargar', G.msg, 'Revisar conexión'] :
+      G.conn === 'offline' ? ['Sin conexión', 'No hay conexión con GitHub ni una copia para mostrar.', 'Revisar conexión'] :
+      ['El repositorio todavía no tiene proyectos', 'Subí la carpeta «proyectos» al repositorio de datos o importá los archivos .json desde «Conexión».', 'Abrir Conexión'];
+    $('em_t').textContent = a[0]; $('em_p').textContent = a[1]; $('em_b').textContent = a[2]; $('em_b').style.display = a[2] ? '' : 'none';
+  }
+}
+function driveText(){
+  return !driveOn() ? 'Sin conectar.' : (G.cfg.gmail ? 'Conectado como ' + G.cfg.gmail + ' · ' : 'Client ID guardado · ') + 'carpeta «' + (G.cfg.gname || 'BIO4 Portfolio') + '»' + (G.dpend.size ? ' · ' + G.dpend.size + ' archivo(s) pendiente(s)' : '') + '.';
+}
+function openCfg(){
+  $('c_owner').value = G.cfg.owner; $('c_repo').value = G.cfg.repo; $('c_branch').value = G.cfg.branch || 'main'; $('c_token').value = '';
+  $('c_token').placeholder = G.cfg.token ? 'Guardado en este navegador (dejalo vacío para conservarlo)' : 'github_pat_…';
+  $('c_st').textContent = ''; $('c_st').className = 'st';
+  $('g_id').value = G.cfg.gid || ''; $('g_name').value = G.cfg.gname || 'BIO4 Portfolio';
+  $('g_st').textContent = driveText(); $('g_st').className = 'st'; $('i_st').textContent = '';
+  ['g_all', 'g_load', 'g_out'].forEach(k => { $(k).style.display = driveOn() ? '' : 'none'; });
+  if(driveOn()) loadGsi().catch(() => {});
+  $('cdlg').classList.add('on'); $('c_owner').focus();
+}
+async function connect(){
+  const owner = $('c_owner').value.trim(), repo = $('c_repo').value.trim(), branch = ($('c_branch').value.trim() || 'main'), tok = $('c_token').value.trim() || G.cfg.token;
+  const st = $('c_st'); st.className = 'st';
+  if(!owner || !repo || !tok){ st.textContent = 'Completá cuenta, repositorio y token.'; st.className = 'st bad'; return; }
+  if(G.dirty.size && !confirm('Hay cambios sin guardar. Al conectar se cargan los datos de GitHub y esos cambios se pierden. ¿Continuar?')) return;
+  G.cfg = Object.assign({}, G.cfg, {owner, repo, branch, token:tok});
+  persistCfg();
+  G.conn = 'off'; st.textContent = 'Conectando…';
+  const ok = await pull();
+  if(ok){ $('cdlg').classList.remove('on'); toast('Conectado: ' + BASE.length + ' proyecto' + (BASE.length === 1 ? '' : 's') + ' cargados desde ' + owner + '/' + repo + '.'); }
+  else { st.textContent = G.msg || 'No se pudo conectar.'; st.className = 'st bad'; }
+}
+async function connectDrive(){
+  const gid = $('g_id').value.trim(), nm = $('g_name').value.trim() || 'BIO4 Portfolio', st = $('g_st');
+  st.className = 'st';
+  if(!/\.apps\.googleusercontent\.com$/.test(gid)){ st.textContent = 'El Client ID debe terminar en .apps.googleusercontent.com.'; st.className = 'st bad'; return; }
+  if(gid !== G.cfg.gid || nm !== G.cfg.gname){ G.cfg.gfid = ''; G.cfg.gmail = ''; gTok = null; }
+  G.cfg.gid = gid; G.cfg.gname = nm; persistCfg();
+  st.textContent = 'Abriendo Google…';
+  const tp = gToken().then(() => null, e => e);          // dentro del clic: abre la ventana de Google
+  const ge = await tp;
+  if(ge){ st.textContent = ge.message; st.className = 'st bad'; return; }
+  try{
+    const who = await gd('GET', '/drive/v3/about?fields=' + fq('user(emailAddress)'));
+    G.cfg.gmail = (who.user && who.user.emailAddress) || ''; persistCfg();
+    await ensureFolder();
+  }catch(e){ st.textContent = gerr(e); st.className = 'st bad'; return; }
+  ['g_all', 'g_load', 'g_out'].forEach(k => { $(k).style.display = ''; });
+  if(BASE.length){
+    const r = await copyAllDrive();
+    st.textContent = r === 'ok' ? driveText() + ' Se copiaron ' + BASE.length + ' proyectos.' : drvText(r);
+    st.className = r === 'ok' ? 'st' : 'st bad';
+  } else st.textContent = driveText();
+  paintSync();
+}
+async function copyAllDrive(){
+  if(!BASE.length) return 'ok';
+  return driveFlush(BASE.map(b => b.id));
+}
+function disconnectDrive(){
+  try{ if(gTok && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(gTok, () => {}); }catch(e){}
+  gTok = null; G.cfg.gid = ''; G.cfg.gfid = ''; G.cfg.gmail = ''; persistCfg(); G.dpend = new Set(); persistDpend();
+  $('g_id').value = ''; $('g_st').textContent = driveText(); ['g_all', 'g_load', 'g_out'].forEach(k => { $(k).style.display = 'none'; });
+  paintSync();
+}
+function logout(){
+  if(G.dirty.size && !confirm('Hay cambios sin guardar que se perderán. ¿Cerrar sesión igualmente?')) return;
+  G.cfg.token = ''; G.conn = 'off'; G.msg = '';
+  persistCfg();
+  try{ localStorage.removeItem(CACHEK); localStorage.removeItem(DRAFTK); }catch(e){}
+  BASE.length = 0; S.edits = {}; G.saved = {}; G.shas = {}; G.head = G.tree = null; G.dirty = new Set(); S.sel = null; $('panel').classList.remove('on');
+  render(); paintSync(); openCfg();
+}
+function bindGh(){
+  $('gsave').addEventListener('click', saveAll);
+  $('gcfg').addEventListener('click', openCfg);
+  $('em_b').addEventListener('click', () => { if(!G.cfg.token && driveOn()) loadFromDrive(); else openCfg(); });
+  $('cdx').addEventListener('click', () => $('cdlg').classList.remove('on'));
+  $('cdlg').addEventListener('click', e => { if(e.target === $('cdlg')) $('cdlg').classList.remove('on'); });
+  $('c_go').addEventListener('click', connect);
+  $('c_out').addEventListener('click', logout);
+  $('g_go').addEventListener('click', connectDrive);
+  $('g_all').addEventListener('click', async () => {
+    const st = $('g_st'); st.className = 'st'; st.textContent = 'Copiando…';
+    const r = await copyAllDrive();
+    st.textContent = r === 'ok' ? 'Copia completa en Drive (' + BASE.length + ' proyectos).' : drvText(r); st.className = r === 'ok' ? 'st' : 'st bad';
+  });
+  $('g_load').addEventListener('click', async () => { const r = await loadFromDrive(); if(r && r.length) $('cdlg').classList.remove('on'); });
+  $('g_out').addEventListener('click', disconnectDrive);
+  $('g_id').addEventListener('input', () => { if(/\.apps\.googleusercontent\.com$/.test($('g_id').value.trim())) loadGsi().catch(() => {}); });
+  $('i_file').addEventListener('change', async e => {
+    const fs = Array.from(e.target.files || []), recs = [];
+    for(const f of fs){ try{ const r = JSON.parse(await f.text()); if(r && r.base && r.base.id) recs.push(r); }catch(x){} }
+    e.target.value = '';
+    $('i_st').textContent = recs.length ? 'Se leyeron ' + recs.length + ' de ' + fs.length + ' archivos. Apretá «Guardar» para subirlos.' : 'Ningún archivo tenía formato de proyecto.';
+    if(recs.length){ importRecs(recs); $('cdlg').classList.remove('on'); }
+  });
+  document.addEventListener('keydown', e => {
+    if((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 's'){ e.preventDefault(); saveAll(); }
+    else if(e.key === 'Escape'){ if($('cdlg').classList.contains('on')) $('cdlg').classList.remove('on'); }
+  });
+  window.addEventListener('beforeunload', e => { if(G.dirty.size){ e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('focus', async () => {        // si otra persona guardó, se actualiza sola (solo si no tenés cambios sin guardar)
+    if(!G.cfg.token || G.busy || G.dirty.size || G.conn !== 'ok' || Date.now() - G.pulledAt < 60000) return;
+    try{ const ref = await gh('GET', '/git/ref/heads/' + brPath()); G.pulledAt = Date.now(); if(ref.object.sha !== G.head && !G.dirty.size && !G.busy) await pull(); }catch(e){}
+  });
+}
+async function boot(){
+  try{ const c = JSON.parse(localStorage.getItem(CFGK) || 'null'); if(c) Object.assign(G.cfg, c); }catch(e){}
+  try{ G.dpend = new Set(JSON.parse(localStorage.getItem(DPENDK) || '[]')); }catch(e){}
+  if(driveOn()) loadGsi().catch(() => {});       // se precarga para que la ventana de Google abra al instante cuando hagas clic
+  paintSync();
+  if(G.cfg.token && G.cfg.owner && G.cfg.repo) await pull(); else if(!driveOn()) openCfg();
+}
+
+function eff(b){
+  const e = S.edits[b.id];
+  const p = Object.assign({}, b, e||{});
+  p.est = (e && e.est) ? e.est : [];
+  return p;
+}
+function patch(id, obj){
+  S.edits[id] = Object.assign({}, S.edits[id]||{}, obj);
+  save();
+}
+const baseOf = id => BASE.find(b => b.id === id);
+
+/* ============ Lógica de fases ============ */
+function orderedKeys(p){ return KEYS[p.mode].filter(k => p[k]); }
+
+const FIDX = {F1:0,F2:1,F23:1,F3:2,F4:3};
+const FASES = {'4F':['F1','F2','F3','F4'],'FTS':['F1','F23','F4'],'FTC':['F1','F4'],'ND':[]};
+const code = p => p.bu + '-' + p.num;
+const validFase = p => !!(p.fase && FASES[p.mode].includes(p.fase));
+function startKeyOf(p, k){
+  if(k==='F1') return 'start';
+  if(k==='F2' || k==='F23') return p.f2s ? 'f2s' : 'gr1';
+  if(k==='F3') return p.f3s ? 'f3s' : 'gr2';
+  return p.f4s ? 'f4s' : (p.mode==='FTC' ? 'gr1' : 'gr3');
+}
+function defsOf(p){
+  const s = k => startKeyOf(p, k);
+  return p.mode==='4F' ? [['F1','start','gr1'],['F2',s('F2'),'gr2'],['F3',s('F3'),'gr3'],['F4',s('F4'),'fin']]
+    : p.mode==='FTS' ? [['F1','start','gr1'],['F23',s('F23'),'gr3'],['F4',s('F4'),'fin']]
+    : p.mode==='FTC' ? [['F1','start','gr1'],['F4',s('F4'),'fin']]
+    : [['ND','start','fin']];
+}
+
+function phasesOf(p, cutMs){
+  const defs = defsOf(p);
+  const hold = p.st==='ON HOLD', canc = p.st==='CANCELADO';
+  const C = (canc && p.cancelAt && p[p.cancelAt]) ? D(p[p.cancelAt]) : null;   // fecha de cancelación
+  const lim = (hold && validFase(p)) ? FIDX[p.fase] : 9;                        // On Hold: no se dibuja más allá de la fase actual
+  const segs = [];
+  for(const [k,sk,ek] of defs){
+    if((FIDX[k] ?? 0) > lim) break;
+    const s = D(p[sk]); if(s==null) break;
+    if(C!=null && s >= C) break;
+    let e = D(p[ek]);
+    if(C!=null && (e==null || e > C)) e = C;
+    if(e==null){
+      if(p.st==='CERRADO' || canc) break;
+      if(s >= cutMs) break;
+      segs.push({k,s,e:cutMs,sk,ek,open:true,hold});
+      break;
+    }
+    if(e < s){ segs.push({k,s,e,sk,ek,bad:true}); continue; }
+    segs.push({k,s,e,sk,ek});
+  }
+  if(hold){
+    // lo previsto después del corte no se dibuja: la fase en curso se corta en el corte y queda en pausa
+    for(let i=segs.length-1;i>=0;i--){
+      const sg = segs[i]; if(sg.bad) continue;
+      if(!sg.open && sg.s >= cutMs){ segs.splice(i,1); }
+      else if(sg.e > cutMs){ sg.e = cutMs; sg.hold = true; }
+    }
+    const ok = segs.filter(x => !x.bad), last = ok[ok.length-1];
+    if(last && last.e < cutMs) segs.push({k:last.k,s:last.e,e:cutMs,sk:last.ek,ek:null,hold:true,ext:true});
+  }
+  return segs;
+}
+
+function derivedOf(segs, cutMs){
+  const ok = segs.filter(s => !s.bad);
+  if(!ok.length) return {text:'Sin fechas', seg:null};
+  let hit = null;
+  for(const s of ok){ if(s.s <= cutMs && cutMs <= s.e) hit = s; }
+  if(hit) return {text:PHN[hit.k], seg:hit};
+  if(cutMs < ok[0].s) return {text:'No iniciado', seg:null};
+  const last = ok[ok.length-1];
+  return {text:PHS[last.k]+' · cierre vencido', seg:last};
+}
+
+/* Fase actual: la declarada en la tarjeta o, si está en Automática, la que surge de las fechas y el corte */
+function curOf(p, segs, cutMs){
+  const dv = derivedOf(segs, cutMs), dk = dv.seg ? dv.seg.k : null;
+  if(p.st==='CERRADO') return {text:'', seg:null, dv, dk, mismatch:false};
+  if(p.st==='CANCELADO'){
+    const t = validFase(p) ? 'en '+PHS[p.fase] : (p.cancelAt && p.cancelAt!=='fin' ? 'en '+p.cancelAt.toUpperCase() : '');
+    return {text:t, seg:null, dv, dk, mismatch:false};
+  }
+  if(validFase(p)){
+    const seg = [...segs].reverse().find(s => !s.bad && s.k===p.fase) || null;
+    return {text:PHN[p.fase], seg, dv, dk, mismatch: dk!=null && dk!==p.fase};
+  }
+  return {text:dv.text, seg:dv.seg, dv, dk, mismatch:false};
+}
+
+function validate(p){
+  const out = [], ks = orderedKeys(p);
+  for(let i=0;i<ks.length-1;i++){
+    if(D(p[ks[i]]) > D(p[ks[i+1]])) out.push({t:'warn', m:`Fechas fuera de orden: ${knm(ks[i],p)} (${fmt(D(p[ks[i]]))}) es posterior a ${knm(ks[i+1],p)} (${fmt(D(p[ks[i+1]]))}).`});
+  }
+  // inicios de fase propios: coherencia con el fin de su fase y con la fase anterior
+  const defs = defsOf(p);
+  defs.forEach(([k, sk, ek], i) => {
+    if(i===0 || !OVALL.includes(sk)) return;
+    const s = D(p[sk]), e = D(p[ek]), pv = defs[i-1], ps = D(p[pv[1]]), pe = D(p[pv[2]]);
+    if(s!=null && e!=null && s > e) out.push({t:'warn', m:`${knm(sk,p)} (${fmt(s)}) es posterior a ${knm(ek,p)} (${fmt(e)}).`});
+    else if(s!=null && ps!=null && s < ps) out.push({t:'warn', m:`${knm(sk,p)} (${fmt(s)}) es anterior al inicio de ${PHS[pv[0]]} (${fmt(ps)}).`});
+    else if(s!=null && pe!=null){
+      const d = nDays(pe, s);
+      if(d > 0) out.push({t:'info', m:`${PHS[k]} inicia ${d} días después de ${knm(pv[2],p)} (${fmt(pe)}).`});
+      else if(d < 0) out.push({t:'info', m:`${PHS[k]} inicia ${-d} días antes de ${knm(pv[2],p)} (${fmt(pe)}): las fases se superponen.`});
+    }
+  });
+  const cm = D(S.cut);
+  if(p.st==='ACTIVO' && p.fin && D(p.fin) < cm) out.push({t:'info', m:`El cierre previsto (${fmt(D(p.fin))}) es anterior al corte y el status sigue Activo.`});
+  if(p.st==='CERRADO' && p.mode!=='ND' && !p.fin) out.push({t:'warn', m:'Proyecto cerrado sin fecha de cierre.'});
+  if(validFase(p) && p.st!=='CERRADO' && p.st!=='CANCELADO'){
+    const sk = startKeyOf(p, p.fase), cur = curOf(p, phasesOf(p, cm), cm);
+    if(!p[sk]) out.push({t:'warn', m:`La fase actual (${PHN[p.fase]}) no tiene cargada su fecha de inicio (${knm(sk,p)}).`});
+    else if(cur.mismatch) out.push({t:'warn', m:`La fase actual declarada (${PHN[p.fase]}) no coincide con las fechas al corte (${PHN[cur.dk]}). Ajustar las fechas o la fase.`});
+  }
+  if((p.st==='ACTIVO' || p.st==='ON HOLD') && p.mode!=='ND'){
+    const cur2 = curOf(p, phasesOf(p, cm), cm);
+    const ck = validFase(p) ? p.fase : (cur2.dk || defs[0][0]), ci = FIDX[ck] ?? 0, miss = [];
+    if(!p.start) miss.push(knm('start',p));
+    defs.forEach(([k, sk, ek]) => { if((FIDX[k] ?? 0) >= ci && !p[ek] && !miss.includes(knm(ek,p))) miss.push(knm(ek,p)); });
+    if(miss.length) out.push({t:'warn', m:'Faltan fechas previstas: ' + (miss.length>1 ? miss.slice(0,-1).join(', ') + ' y ' + miss[miss.length-1] : miss[0]) + '.'});
+  }
+  return out;
+}
+const notesOf = p => validate(p);
+
+function labelFor(k, p){
+  const m = p.mode;
+  if(k==='fin') return [p.st==='CANCELADO' ? 'Cierre (no aplica)' : 'Cierre', ''];
+  if(k==='gr1') return ['GR1', 'fin F1'];
+  if(k==='gr2') return ['GR2', p.cancelAt==='gr2' ? 'cancelación' : 'fin F2'];
+  if(k==='gr3') return ['GR3', m==='FTS' ? 'fin F2+F3' : 'fin F3'];
+  return [knm(k, p), ''];
+}
+/* Campos de fecha de la tarjeta, en orden cronológico: inicio de cada fase y cada GR */
+function fieldList(p){
+  const m = p.mode;
+  if(m==='ND') return [{k:'start'},{k:'fin'}];
+  const L = [{k:'start',ph:'F1'},{k:'gr1'}];
+  if(m==='4F') L.push({k:'f2s',ph:'F2',df:'gr1'},{k:'gr2'},{k:'f3s',ph:'F3',df:'gr2'},{k:'gr3'},{k:'f4s',ph:'F4',df:'gr3'});
+  else if(m==='FTS') L.push({k:'f2s',ph:'F23',df:'gr1'},{k:'gr3'},{k:'f4s',ph:'F4',df:'gr3'});
+  else L.push({k:'f4s',ph:'F4',df:'gr1'});
+  L.push({k:'fin'});
+  return L;
+}
+
+/* ============ Geometría ============ */
+function geom(){
+  let f = D(S.from), t = D(S.to);
+  if(!(t - f > 30*DAY)){ f = D('2024-10-01'); t = D('2029-01-01'); }
+  const avail = Math.max(560, $('chart').clientWidth - LEFT - 14);
+  const total = (t - f)/DAY;
+  const ppd = avail/total * S.zoom;
+  return {f, t, ppd, W: total*ppd};
+}
+const X = (ms,g) => (ms - g.f)/DAY * g.ppd;
+
+/* ============ Render ============ */
+function visible(){
+  let list = BASE.map(eff).filter(p => S.bu.has(p.bu) && S.st.has(p.st) && S.md.has(p.mode));
+  const cmp = {
+    f1:(a,b) => (a.start?D(a.start):9e15) - (b.start?D(b.start):9e15) || (b.icp||0)-(a.icp||0),
+    icp:(a,b) => (b.icp||-1)-(a.icp||-1),
+    bu:(a,b) => a.bu.localeCompare(b.bu) || (b.icp||-1)-(a.icp||-1)
+  }[S.sort];
+  return list.sort(cmp);
+}
+
+const WARN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="#F5A623"/><path d="M8 6v4M8 11.6v.8" stroke="#00206E" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const INFO_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#5B6B88" stroke-width="1.4"/><path d="M8 7.2v4M8 4.6v.8" stroke="#5B6B88" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+function headerHTML(g){
+  const months = g.ppd*30.4 >= 26, H0 = months ? 64 : 44, H = H0 + 22;
+  let yh='', qh='', mh='';
+  const y0 = new Date(g.f).getUTCFullYear(), y1 = new Date(g.t).getUTCFullYear();
+  for(let yr=y0; yr<=y1; yr++){
+    const a = Math.max(Date.UTC(yr,0,1), g.f), b = Math.min(Date.UTC(yr+1,0,1), g.t);
+    if(b <= a) continue;
+    const x = X(a,g), w = X(b,g) - x;
+    yh += `<div class="yr ${yr%2===0?'ev':''}" style="left:${x}px;width:${w}px">${w>34?yr:''}</div>`;
+    for(let q=0;q<4;q++){
+      const qa = Math.max(Date.UTC(yr,q*3,1), g.f), qb = Math.min(Date.UTC(yr,q*3+3,1), g.t);
+      if(qb <= qa) continue;
+      const qx = X(qa,g), qw = X(qb,g) - qx;
+      qh += `<div class="qt" style="left:${qx}px;width:${qw}px">${qw>=22?'T'+(q+1):''}</div>`;
+      if(months) for(let m=0;m<3;m++){
+        const ma = Math.max(Date.UTC(yr,q*3+m,1), g.f), mb = Math.min(Date.UTC(yr,q*3+m+1,1), g.t);
+        if(mb <= ma) continue;
+        const mx = X(ma,g), mw = X(mb,g) - mx;
+        mh += `<div class="mt" style="left:${mx}px;width:${mw}px">${mw>=24?MES[(q*3+m)]:''}</div>`;
+      }
+    }
+  }
+  const cm = D(S.cut), cx = X(cm,g);
+  const chip = (cm >= g.f && cm <= g.t) ? `<div class="cutlbl" style="left:${cx}px;top:${H0+2}px">Corte ${fmt(cm)}</div>` : '';
+  return `<div class="hdr" style="height:${H}px">
+    <div class="hl"><span class="sp"></span><span class="pj">Proyecto</span><span class="stc">Status · fase actual</span></div>
+    <div class="ht" style="width:${g.W}px;height:${H}px">${yh}${qh}${mh}${chip}</div></div>`;
+}
+
+function gridHTML(g, h){
+  let s = '';
+  const y0 = new Date(g.f).getUTCFullYear(), y1 = new Date(g.t).getUTCFullYear();
+  const months = g.ppd*30.4 >= 26;
+  for(let yr=y0; yr<=y1; yr++){
+    const a = Math.max(Date.UTC(yr,0,1), g.f), b = Math.min(Date.UTC(yr+1,0,1), g.t);
+    if(b > a && yr%2===0) s += `<div class="gb" style="left:${X(a,g)}px;width:${X(b,g)-X(a,g)}px"></div>`;
+    for(let m=0;m<12;m++){
+      const t = Date.UTC(yr,m,1); if(t <= g.f || t >= g.t) continue;
+      if(m===0) s += `<div class="gl y" style="left:${X(t,g)}px"></div>`;
+      else if(m%3===0) s += `<div class="gl" style="left:${X(t,g)}px"></div>`;
+      else if(months) s += `<div class="gl m" style="left:${X(t,g)}px"></div>`;
+    }
+  }
+  return `<div class="grid" style="left:${LEFT}px;width:${g.W}px;height:${h}px">${s}</div>`;
+}
+
+function pickLabel(seg, bw){
+  const cands = seg.hold ? ['ON HOLD · '+PHS[seg.k], 'ON HOLD'] : [PHN[seg.k], PHS[seg.k]];
+  for(const t of cands){ if(t.length*6.7 + 24 <= bw) return t; }
+  return '';
+}
+
+function rowHTML(p, g){
+  const cm = D(S.cut), cx = X(cm,g);
+  const segs = phasesOf(p, cm), cur = curOf(p, segs, cm), warns = notesOf(p).filter(n => n.t==='warn');
+  let bars='', marks='', lab=[];
+  segs.forEach((sg,i) => {
+    if(sg.bad) return;
+    const x0 = X(sg.s,g), x1 = X(sg.e,g);
+    const L = Math.max(0,x0), R = Math.min(g.W,x1);
+    if(R <= L && sg.e !== sg.s) return;
+    let bx = L+1, bw = R-L-2;
+    if(sg.e === sg.s){ bx = x0-3; bw = 6; }
+    if(bw < 2) bw = 2;
+    const cls = ['bar'];
+    if(sg.hold) cls.push('hold'); if(sg.k==='F23') cls.push('f23'); if(sg.open) cls.push('open');
+    if(cur.seg === sg) cls.push('cur');
+    const bg = (sg.hold || sg.k==='F23') ? '' : `background:${COL[sg.k]};`;
+    const txt = pickLabel(sg, bw);
+    let lc = 'lbl';
+    if(txt && !sg.hold && (sg.k==='F3' || sg.k==='F4')){
+      const a = bx + 10, b = a + txt.length*6.7;
+      if(cx >= b+4) lc = 'lbl w'; else if(cx > a-2) lc = 'lbl pill2';
+    }
+    if(txt && sg.k==='F23') lc = 'lbl pill2';
+    const ov = cx < bx+bw ? `<i class="after" style="left:${Math.max(0, cx-bx)}px"></i>` : '';
+    bars += `<div class="${cls.join(' ')}" data-pid="${esc(p.id)}" data-i="${i}" style="left:${bx}px;width:${bw}px;${bg}">${ov}${txt?`<span class="${lc}">${esc(txt)}</span>`:''}</div>`;
+  });
+
+  // brecha entre el fin de una fase y el inicio propio de la siguiente
+  const okS = segs.filter(s => !s.bad);
+  for(let i=1;i<okS.length;i++){
+    const a = okS[i-1], c = okS[i];
+    if(c.ext || c.s <= a.e) continue;
+    const gx0 = Math.max(0, X(a.e,g)), gx1 = Math.min(g.W, X(c.s,g));
+    if(gx1 > gx0) bars += `<i class="gap" style="left:${gx0}px;width:${gx1-gx0}px"></i>`;
+  }
+  const ks = orderedKeys(p).concat(ovKeys(p).filter(k => p[k] !== p[OVDEF(p,k)])), hasSegs = segs.some(s => !s.bad);
+  const inView = ms => ms >= g.f && ms <= g.t;
+  const canc = p.st==='CANCELADO', Cd = (canc && p.cancelAt && p[p.cancelAt]) ? D(p[p.cancelAt]) : null;
+  ks.forEach(k => {
+    const ms = D(p[k]); if(!inView(ms)) return;
+    if(Cd != null && ms > Cd) return;            // lo posterior a la cancelación no se dibuja
+    const x = X(ms,g);
+    if(canc && p.cancelAt === k){
+      marks += `<div class="cx" data-pid="${esc(p.id)}" data-h="${k}" style="left:${x}px">×</div>`;
+      if(k !== 'fin') lab.push({x, text:k.toUpperCase()+(S.showDates?' · '+fmtS(ms):''), k});
+    } else if(k==='start' || OVALL.includes(k)){
+      marks += `<div class="edge${p.est.includes(k)?' est':''}" data-pid="${esc(p.id)}" data-h="${k}" style="left:${x}px"></div>`;
+    } else if(k==='fin'){
+      marks += `<div class="fin" data-pid="${esc(p.id)}" data-h="fin" style="left:${x}px"></div>`;
+    } else {
+      const c = ['gr'];
+      if(p.pend && p.pend.includes(k)) c.push('pend'); else if(ms <= cm) c.push('done');
+      if(p.est.includes(k)) c.push('est');
+      marks += `<div class="${c.join(' ')}" data-pid="${esc(p.id)}" data-h="${k}" style="left:${x}px"></div>`;
+      lab.push({x, text:k.toUpperCase()+(S.showDates?' · '+fmtS(ms):''), k});
+    }
+  });
+  // cierre abierto: marcador fantasma arrastrable
+  const openSeg = segs.find(s => s.open);
+  if(openSeg && !p.fin){
+    const x = X(openSeg.e,g);
+    if(inView(openSeg.e)){
+      marks += `<div class="fin ghost" data-pid="${esc(p.id)}" data-h="fin" style="left:${x}px"></div><span class="nt" style="left:${x+14}px">cierre por definir</span>`;
+    }
+  }
+  // etiquetas de GR sin superposición: arriba, abajo u ocultas
+  lab.sort((a,b) => a.x - b.x);
+  let tr = -1e9, br = -1e9, labs = '';
+  lab.forEach(it => {
+    const w = it.text.length*6.6 + 6, l = it.x - w/2, r = it.x + w/2;
+    let top;
+    if(l > tr + 3){ top = 1; tr = r; } else if(l > br + 3){ top = 40; br = r; } else return;
+    labs += `<span class="grl" style="left:${it.x}px;top:${top}px">${esc(it.text)}</span>`;
+  });
+  // fechas de inicio y cierre
+  let dls = '';
+  if(S.showDates){
+    if(p.start && inView(D(p.start))) dls += `<span class="dl" style="left:${X(D(p.start),g)-8}px;transform:translateX(-100%)">${fmtS(D(p.start))}</span>`;
+    if(p.fin && inView(D(p.fin)) && !(Cd != null && D(p.fin) > Cd)) dls += `<span class="dl" style="left:${X(D(p.fin),g)+16}px">${fmtS(D(p.fin))}</span>`;
+  }
+  const empty = !hasSegs && !p.start && !p.fin ? `<span class="nt" style="left:10px;top:18px">${p.user ? 'Sin fechas: cargarlas en la tarjeta del proyecto' : 'Sin fechas cargadas'}</span>` : '';
+
+  const wn = warns.length ? `<span class="wn" data-pid="${esc(p.id)}" data-wn="1">${WARN_SVG}${warns.length}</span>` : '';
+  const stTxt = STN[p.st];
+  return `<div class="row ${S.sel===p.id?'sel':''}" data-pid="${esc(p.id)}">
+    <div class="cl" data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="Abrir detalle de ${esc(p.name)}">
+      <span class="bu" style="background:${BUC[p.bu]||'#9AA5B8'}"></span>
+      <div class="pj"><div class="pn" title="${esc(p.name)}">${esc(p.name)}</div>
+        <div class="pm"><span>${p.bu} · ${p.num} · ICP ${p.icp==null?'s/d':String(p.icp).replace('.',',')}</span><span class="pill" title="${esc(MDN[p.mode])}">${MDS[p.mode]}</span>${wn}</div></div>
+      <div class="stc"><div class="s1"><i class="dot" style="background:${STC[p.st]}"></i>${stTxt}</div><div class="s2" title="${esc(cur.text)}">${esc(cur.text)}&nbsp;</div></div>
+    </div>
+    <div class="ct" style="width:${g.W}px">${bars}${marks}${labs}${dls}${empty}</div></div>`;
+}
+
+function rowsHTML(g, list){
+  return list.map(p => rowHTML(p, g)).join('');
+}
+
+function render(){
+  const g = geom(), list = visible();
+  const cm = D(S.cut), cxv = (cm >= g.f && cm <= g.t) ? `<div class="cutline" style="left:${LEFT + X(cm,g)}px"></div>` : '';
+  const inner = $('inner');
+  inner.style.width = (LEFT + g.W) + 'px';
+  inner.innerHTML = headerHTML(g) +
+    `<div class="body" id="body">${gridHTML(g, list.length*54)}${cxv}${rowsHTML(g, list)}</div>`;
+  renderFilters(); renderLegend(list.length);
+  if(S.sel) renderPanel();
+  $('zout').disabled = S.zoom <= 1;
+}
+
+function renderRowsOnly(){
+  const g = geom(), list = visible(), body = $('body'); if(!body) return render();
+  const cm = D(S.cut), cxv = (cm >= g.f && cm <= g.t) ? `<div class="cutline" style="left:${LEFT + X(cm,g)}px"></div>` : '';
+  body.innerHTML = gridHTML(g, list.length*54) + cxv + rowsHTML(g, list);
+}
+
+function renderFilters(){
+  const all = BASE.map(eff);
+  const cnt = (f,v) => all.filter(p => p[f]===v).length;
+  const chip = (grp, v, lbl, n, dot) =>
+    `<button class="chip" data-grp="${grp}" data-v="${v}" aria-pressed="${S[grp].has(v)}">${dot?`<i class="dot" style="background:${dot}"></i>`:''}${lbl} <span class="n">${n}</span></button>`;
+  $('fbu').innerHTML = BUS.map(v => chip('bu', v, v, cnt('bu',v), BUC[v])).join('');
+  $('fst').innerHTML = ['ACTIVO','ON HOLD','CANCELADO','CERRADO'].map(v => chip('st', v, STN[v], cnt('st',v), STC[v])).join('');
+  $('fmd').innerHTML = ['4F','FTS','FTC'].map(v => chip('md', v, MDN[v], cnt('mode',v))).join('');
+}
+
+function renderLegend(n){
+  $('legend').innerHTML = `
+    <span class="lg"><b>Fases</b></span>
+    <span class="lg"><i class="sw" style="background:var(--f1)"></i>F1 Conceptual</span>
+    <span class="lg"><i class="sw" style="background:var(--f2)"></i>F2 Factibilidad</span>
+    <span class="lg"><i class="sw" style="background:var(--f3)"></i>F3 Planificación</span>
+    <span class="lg"><i class="sw" style="background:var(--f4)"></i>F4 Ejecución</span>
+    <span class="lg"><i class="sw f23"></i>F2+F3 Fast Track</span>
+    <span class="lg"><i class="sw hd"></i>On Hold</span>
+    <span class="lg"><i class="sw pc"></i>Tramo previsto (posterior al corte)</span>
+    <span class="lg"><b>Hitos</b></span>
+    <span class="lg"><i class="mk done"></i>GR con fecha ≤ corte</span>
+    <span class="lg"><i class="mk"></i>GR previsto</span>
+    <span class="lg"><i class="mk pend"></i>GR no realizado</span>
+    <span class="lg"><i class="mk est"></i>Fecha estimada</span>
+    <span class="lg"><i class="mk flag"></i>Cierre</span>
+    <span class="lg"><i class="mk cx2">×</i>Cancelación</span>
+    <span class="lg"><i class="sw" style="height:0;border-top:2px dotted var(--navy);background:none;border-radius:0;opacity:.6"></i>Brecha hasta el inicio propio de una fase</span>
+    <span class="lg"><i class="mk cutm"></i>Corte</span>
+    <span class="hint">${n} de ${BASE.length} proyectos · arrastrar rombos, inicios y cierre para ajustar (Shift: mover también lo que sigue)</span>`;
+}
+
+/* ============ Panel de detalle ============ */
+function renderPanel(){
+  const el = $('panel'), b = baseOf(S.sel);
+  if(!b){ el.classList.remove('on'); return; }
+  const p = eff(b), ed = S.edits[b.id] && Object.keys(S.edits[b.id]).some(k => k !== 'notas'), cm = D(S.cut);
+  const segs = phasesOf(p, cm), cur = curOf(p, segs, cm);
+  const fields = fieldList(p).filter(f => !(f.k==='fin' && p.st==='CANCELADO' && p.cancelAt!=='fin')).map(f => {
+    const k = f.k, [l, sub] = labelFor(k, p), own = !!p[k], isS = !!f.df;
+    const val = isS ? (p[k] || p[f.df] || '') : (p[k] || '');
+    const mk = f.ph ? `<i class="sq" style="background:${COL[f.ph]}"></i>` : '<i class="dm"></i>';
+    let tag = '';
+    if(p.est.includes(k)) tag = '<span class="e">estimada</span>';
+    else if(isS && !own) tag = `<span class="f">sigue a ${KN[f.df]}</span>`;
+    else if(isS) tag = `<span class="e">propia</span> <button class="lnk" type="button" data-eq="${k}">igualar a ${KN[f.df]}</button>`;
+    return `<label for="f_${k}">${mk}${l}${sub?`<small>${sub}</small>`:''}</label>
+      <div><input class="ctl${isS && !own ? ' fol' : ''}" style="width:100%" id="f_${k}" type="date" data-k="${k}" value="${val}">${tag?`<div class="ft">${tag}</div>`:''}</div>`;
+  }).join('');
+  const notes = notesOf(p);
+  const opt = (v, l, sel) => `<option value="${v}"${sel?' selected':''}>${esc(l)}</option>`;
+  const fo = FASES[p.mode], vf = validFase(p);
+  let faseCtl, faseHint = '';
+  if(p.st==='CERRADO' || !fo.length){
+    faseCtl = `<select class="ctl" id="p_fase" disabled><option>${p.st==='CERRADO' ? 'No aplica (cerrado)' : 'Sin desglose de fases'}</option></select>`;
+  } else {
+    faseCtl = `<select class="ctl" id="p_fase">${opt('', 'Automática · '+cur.dv.text, !vf)}${fo.map(k => opt(k, PHN[k], vf && p.fase===k)).join('')}</select>`;
+    faseHint = vf ? 'Definida a mano' : 'Según las fechas y el corte';
+  }
+  const icpTxt = p.icp==null ? 's/d' : String(p.icp).replace('.',',');
+  const ae = document.activeElement, fid = (ae && ae.id && el.contains(ae)) ? ae.id : null;
+  let fsel = null; try{ if(fid && typeof ae.selectionStart === 'number') fsel = [ae.selectionStart, ae.selectionEnd]; }catch(e){}
+  el.innerHTML = `
+    <div class="ph"><div class="t"><div class="c">${esc(code(p))}</div><h2>${esc(p.name)}</h2></div>
+      <button class="x" id="pclose" aria-label="Cerrar detalle">×</button></div>
+    <div class="pb">
+      <div class="kv">
+        <span class="pill"><i class="dot" style="background:${STC[p.st]};margin-right:5px"></i>${STN[p.st]}</span>
+        <span class="pill">ICP ${icpTxt}</span>
+        ${cur.text?`<span class="pill">${esc(cur.text)}</span>`:''}
+      </div>
+      <div class="sec"><h3>Datos del proyecto</h3><div class="fld cfg">
+        <label for="p_name">Nombre</label><input class="ctl" id="p_name" type="text" maxlength="70" value="${esc(p.name)}">
+        <label for="p_bu">Negocio</label><select class="ctl" id="p_bu">${BUS.map(v => opt(v, v, v===p.bu)).join('')}</select>
+        <label for="p_num">N° de proyecto</label><input class="ctl" id="p_num" type="text" maxlength="14" value="${esc(p.num)}">
+        <label for="p_icp">ICP<small>Escala por confirmar</small></label><input class="ctl" id="p_icp" type="number" min="0" step="0.1" placeholder="s/d" value="${p.icp==null?'':p.icp}">
+        <label for="pmode">Recorrido</label><select class="ctl" id="pmode" aria-label="Recorrido del proyecto">${['4F','FTS','FTC'].map(m => opt(m, MDL[m], m===p.mode)).join('')}</select>
+      </div></div>
+      <div class="sec"><h3>Status y fase</h3><div class="fld cfg">
+        <label for="p_st">Status</label>
+        <select class="ctl" id="p_st">${['ACTIVO','ON HOLD','CANCELADO','CERRADO'].map(v => opt(v, STN[v], v===p.st)).join('')}</select>
+        <label for="p_fase">Fase actual${faseHint?`<small>${faseHint}</small>`:''}</label>${faseCtl}
+      </div></div>
+      <div class="sec"><h3>Fechas de inicio y GR</h3>
+        <p class="hlp">Cada fase arranca por defecto en el GR anterior. Elegí otra fecha de inicio para separarla; en el diagrama queda una brecha punteada.</p>
+        <div class="fld">${fields}</div></div>
+      ${notes.length?`<div class="sec"><h3>Alertas y observaciones</h3><ul class="nl">${notes.map(n => `<li>${n.t==='warn'?WARN_SVG:INFO_SVG}<span>${esc(n.m)}</span></li>`).join('')}</ul></div>`:''}
+      <div class="sec"><h3>Notas</h3>
+        <textarea class="ctl" id="p_notes" rows="4" style="width:100%;height:auto;padding:6px 8px;resize:vertical" placeholder="Notas del proyecto" aria-label="Notas del proyecto">${esc(p.notas||'')}</textarea></div>
+    </div>
+    <div class="pf">${b.added
+      ? '<button class="btn" id="pdel" title="Quita este proyecto del diagrama">Eliminar proyecto</button>'
+      : `<button class="btn" id="prst" ${ed?'':'disabled'} title="Vuelve el proyecto a sus datos de partida, antes de las ediciones; conserva las notas">Restablecer proyecto</button>`}</div>`;
+  el.classList.add('on');
+  if(fid){
+    const n = document.getElementById(fid);
+    if(n && !n.disabled){ n.focus({preventScroll:true}); try{ if(fsel && n.setSelectionRange) n.setSelectionRange(fsel[0], fsel[1]); }catch(e){} }
+  }
+}
+
+function newProject(){
+  let n = 1; while(BASE.some(b => b.id === 'NUEVO-'+n)) n++;
+  const bu = S.bu.size === 1 ? Array.from(S.bu)[0] : 'BIO4';
+  const b = {id:'NUEVO-'+n, ord:Math.max(0, ...BASE.map(x => x.ord || 0)) + 1, bu, num:'N'+n, name:'Nuevo proyecto'+(n>1 ? ' '+n : ''), icp:null, st:'ACTIVO', mode:'4F', user:true, added:true,
+             start:null, gr1:null, gr2:null, gr3:null, fin:null};
+  BASE.push(b);
+  S.bu.add(b.bu); S.st.add('ACTIVO'); S.md.add('4F');      // que la fila nueva no quede oculta por los filtros
+  S.sel = b.id; save(); render();
+  setTimeout(() => {
+    const r = document.querySelector('.row[data-pid="'+b.id+'"]'); if(r) r.scrollIntoView({block:'nearest'});
+    const nm = $('p_name'); if(nm){ nm.focus(); nm.select(); }
+  }, 60);
+}
+function deleteProject(id){
+  const i = BASE.findIndex(b => b.id === id); if(i < 0 || !BASE[i].added) return;
+  BASE.splice(i, 1); delete S.edits[id];
+  if(S.sel === id){ S.sel = null; $('panel').classList.remove('on'); }
+  save(); render();
+}
+
+function setMode(id, mode){
+  const p = eff(baseOf(id)), o = {mode}, est = p.est.slice();
+  if(mode==='4F'){
+    const a = D(p.gr1), z = D(p.fin);
+    if(!p.gr2 || !p.gr3){
+      if(a!=null && z!=null){
+        if(!p.gr2){ o.gr2 = iso(a + Math.round((z-a)/3/DAY)*DAY); est.push('gr2'); }
+        if(!p.gr3){ o.gr3 = iso(a + Math.round(2*(z-a)/3/DAY)*DAY); est.push('gr3'); }
+      }
+    }
+  }
+  if(mode==='FTS' && !p.gr3 && p.gr1 && p.fin){
+    const a = D(p.gr1), z = D(p.fin); o.gr3 = iso(a + Math.round((z-a)/2/DAY)*DAY); est.push('gr3');
+  }
+  // los inicios propios dejan de tener sentido si cambia el recorrido
+  if(mode==='FTC' || p.mode==='FTC' || mode==='ND') o.f4s = null;
+  if(mode==='FTS' || mode==='FTC' || mode==='ND') o.f3s = null;
+  if(mode==='FTC' || mode==='ND') o.f2s = null;
+  // la fase actual declarada tiene que existir en el nuevo recorrido
+  const f = p.fase;
+  if(f){
+    let nf = f;
+    if(mode==='FTS'){ if(f==='F2' || f==='F3') nf = 'F23'; }
+    else if(mode==='4F'){ if(f==='F23') nf = 'F2'; }
+    else if(mode==='FTC'){ if(f==='F2' || f==='F3' || f==='F23') nf = null; }
+    else nf = null;
+    if(nf !== f) o.fase = nf;
+  }
+  o.est = Array.from(new Set(est));
+  patch(id, o);
+}
+
+function setStatus(id, st){
+  const b = baseOf(id), p = eff(b), o = {st};
+  if(st==='CANCELADO' && !(p.cancelAt && p[p.cancelAt])){
+    // sin fecha de cancelación: se toma el corte (estimada, se ajusta arrastrando la ×)
+    o.cancelAt = 'fin'; o.cancelAuto = true; o.finPrev = p.fin || null; o.fin = S.cut;
+    o.est = Array.from(new Set(p.est.concat('fin')));
+  } else if(st!=='CANCELADO' && p.cancelAuto){
+    o.cancelAuto = false; o.fin = p.finPrev || null; o.cancelAt = b.cancelAt || null; o.est = p.est.filter(k => k!=='fin');
+  }
+  patch(id, o);
+}
+
+/* ============ Arrastre ============ */
+let drag = null;
+function startDrag(h, e){
+  drag = {pid:h.dataset.pid, key:h.dataset.h, x0:e.clientX, moved:false};
+  document.body.style.userSelect = 'none';
+}
+function moveDrag(e){
+  const g = geom(), body = $('body'); if(!body) return;
+  const b = baseOf(drag.pid), p = eff(b), key = drag.key;
+  const left = body.getBoundingClientRect().left + LEFT;
+  const raw = g.f + ((e.clientX - left)/g.ppd)*DAY;
+  let nd = Math.round(raw/DAY)*DAY;
+  const isOv = OVALL.includes(key);
+  const ks = orderedKeys(p), i = ks.indexOf(key);
+  const casc = !isOv && (S.cascade !== e.shiftKey);
+  let lo = g.f, hi = g.t;
+  if(isOv){
+    // un inicio propio se mueve entre el inicio de la fase anterior y el GR que cierra su fase
+    const defs = defsOf(p), j = defs.findIndex(d => d[1] === key);
+    const pv = j > 0 ? D(p[defs[j-1][1]]) : null, en = D(p[OVEND(p,key)]);
+    if(pv != null) lo = pv; if(en != null) hi = en;
+  } else {
+    if(i > 0) lo = D(p[ks[i-1]]); else if(i < 0 && ks.length) lo = D(p[ks[ks.length-1]]);
+    if(i >= 0 && i < ks.length-1 && !casc) hi = D(p[ks[i+1]]);
+    ovKeys(p).forEach(o => { if(OVEND(p,o) === key) lo = Math.max(lo, D(p[o])); });   // no pasar por debajo de un inicio propio
+  }
+  if(nd < lo) nd = lo; if(nd > hi) nd = hi;
+  const cur = D(p[key]); if(cur === nd && !drag.moved && Math.abs(e.clientX - drag.x0) < 3) return;
+  drag.moved = true;
+  const o = {}, est = p.est.filter(k => k !== key);
+  const delta = nd - (cur ?? nd);
+  o[key] = iso(nd);
+  if(casc && i >= 0){
+    for(let j=i+1;j<ks.length;j++){ o[ks[j]] = iso(D(p[ks[j]]) + delta); const q = est.indexOf(ks[j]); if(q>=0) est.splice(q,1); }
+    ovKeys(p).forEach(oo => { if(ks.indexOf(OVEND(p,oo)) > i){ o[oo] = iso(D(p[oo]) + delta); const q = est.indexOf(oo); if(q>=0) est.splice(q,1); } });
+  }
+  o.est = est;
+  S.edits[drag.pid] = Object.assign({}, S.edits[drag.pid]||{}, o);
+  renderRowsOnly();
+  showTip(`<b>${knm(key,p)} · ${fmt(nd)}</b>${casc?'<div class="m">Mueve también las fases siguientes</div>':''}`, e.clientX, e.clientY);
+  if(S.sel === drag.pid) renderPanel();
+}
+function endDrag(){
+  if(!drag) return;
+  const had = drag.moved, pid = drag.pid; drag = null;
+  document.body.style.userSelect = '';
+  hideTip();
+  if(had){
+    // un inicio igual al GR anterior vuelve a seguirlo
+    const ed = S.edits[pid], p = eff(baseOf(pid));
+    if(ed) OVALL.forEach(k => { if(p[k] && p[k] === p[OVDEF(p,k)]) ed[k] = null; });
+    save(); render();
+  }
+}
+
+/* ============ Tooltip ============ */
+function showTip(html, x, y){
+  const t = $('tip'); t.innerHTML = html; t.style.display = 'block';
+  const w = t.offsetWidth, h = t.offsetHeight;
+  let l = x + 14, tp = y + 16;
+  if(l + w > window.innerWidth - 8) l = x - w - 14;
+  if(tp + h > window.innerHeight - 8) tp = y - h - 12;
+  t.style.left = Math.max(8,l)+'px'; t.style.top = Math.max(8,tp)+'px';
+}
+function hideTip(){ $('tip').style.display = 'none'; }
+
+function tipFor(target){
+  const pid = target.dataset.pid; if(!pid) return null;
+  const p = eff(baseOf(pid)), cm = D(S.cut);
+  if(target.dataset.wn){
+    const w = notesOf(p).filter(n => n.t==='warn');
+    return `<b>Alertas · ${esc(p.name)}</b>` + w.map(n => `<div class="r">${esc(n.m)}</div>`).join('') + '<div class="q">Clic en la fila para ver el detalle.</div>';
+  }
+  if(target.dataset.h){
+    const k = target.dataset.h, ms = D(p[k]);
+    return `<b>${knm(k,p)}${p.cancelAt===k?' · cancelación':''}</b><div class="r">${ms?fmt(ms):'Sin fecha'}${p.est.includes(k)?' (estimada)':''}</div><div class="q">${OVALL.includes(k)?'Inicio propio · arrastrar para ajustar':'Arrastrar para ajustar la fecha'}</div>`;
+  }
+  if(target.dataset.i != null){
+    const sg = phasesOf(p, cm)[+target.dataset.i]; if(!sg) return null;
+    const title = sg.hold ? `ON HOLD en ${PHS[sg.k]}` : PHN[sg.k];
+    const rng = sg.open ? `Desde ${fmt(sg.s)} · sin fecha de cierre` : `${fmt(sg.s)} → ${fmt(sg.e)} · ${nDays(sg.s,sg.e)} días`;
+    const nt = (p.notas || '').trim();
+    const fut = sg.e > cm ? (sg.s >= cm ? 'Tramo previsto (posterior al corte)' : 'Incluye tramo previsto posterior al corte') : '';
+    return `<b>${esc(p.name)}</b><div class="m">${p.bu}-${p.num} · ${MDN[p.mode]}</div><div class="r"><b>${title}</b>${rng}</div>${fut?`<div class="m">${fut}</div>`:''}${nt?`<div class="q">${esc(nt.length > 120 ? nt.slice(0,117)+'…' : nt)}</div>`:''}`;
+  }
+  return null;
+}
+
+/* ============ Exportar ============ */
+function exportText(){
+  const head = ['Código','Proyecto','Negocio','Status','ICP','Fase actual','Recorrido','Inicio F1','GR1','Inicio F2','GR2','Inicio F3','GR3','Inicio F4','Cierre','Notas'];
+  const f = s => s ? fmt(D(s)) : '';
+  const cm = D(S.cut);
+  const rows = BASE.map(eff).map(p => {
+    const ks = KEYS[p.mode], cur = curOf(p, phasesOf(p, cm), cm), m = p.mode;
+    const v = k => ks.includes(k) ? f(p[k]) : '';
+    const i2 = (m==='4F' || m==='FTS') ? f(p.f2s || p.gr1) : '';
+    const i3 = m==='4F' ? f(p.f3s || p.gr2) : '';
+    const i4 = (m==='4F' || m==='FTS') ? f(p.f4s || p.gr3) : m==='FTC' ? f(p.f4s || p.gr1) : '';
+    const cl = (p.st==='CANCELADO' && p.cancelAt && p[p.cancelAt]) ? f(p[p.cancelAt]) : v('fin');
+    return [code(p), p.name, p.bu, STN[p.st], p.icp==null?'':String(p.icp).replace('.',','), cur.text, MDN[m], v('start'), v('gr1'), i2, v('gr2'), i3, v('gr3'), i4, cl, (p.notas||'').replace(/\s+/g,' ').trim()].join('\t');
+  });
+  return head.join('\t') + '\n' + rows.join('\n');
+}
+
+/* ============ Eventos ============ */
+function bind(){
+  const chart = $('chart');
+  chart.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-h]');
+    if(h && e.button === 0){ e.preventDefault(); startDrag(h, e); }
+  });
+  window.addEventListener('pointermove', e => { if(drag) moveDrag(e); });
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  chart.addEventListener('click', e => {
+    if(e.target.closest('[data-h]')) return;
+    const r = e.target.closest('.row'); if(!r) return;
+    S.sel = r.dataset.pid; render();
+  });
+  chart.addEventListener('keydown', e => {
+    if((e.key==='Enter' || e.key===' ') && e.target.classList.contains('cl')){ e.preventDefault(); S.sel = e.target.dataset.pid; render(); }
+  });
+  chart.addEventListener('pointermove', e => {
+    if(drag) return;
+    const t = e.target.closest('[data-h],[data-i],[data-wn]');
+    const html = t ? tipFor(t) : null;
+    if(html) showTip(html, e.clientX, e.clientY); else hideTip();
+  });
+  chart.addEventListener('pointerleave', () => { if(!drag) hideTip(); });
+
+  $('legend').addEventListener('click', () => {});
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if(!c) return;
+    const set = S[c.dataset.grp], v = c.dataset.v;
+    if(set.has(v)) set.delete(v); else set.add(v);
+    render();
+  });
+  $('cut').addEventListener('change', e => { if(e.target.value){ S.cut = e.target.value; render(); } });
+  $('from').addEventListener('change', e => { if(e.target.value){ S.from = e.target.value; render(); } });
+  $('to').addEventListener('change', e => { if(e.target.value){ S.to = e.target.value; render(); } });
+  $('zin').addEventListener('click', () => { S.zoom = Math.min(6, S.zoom*1.25); render(); });
+  $('newp').addEventListener('click', newProject);
+  $('zout').addEventListener('click', () => { S.zoom = Math.max(1, S.zoom/1.25); render(); });
+  $('zfit').addEventListener('click', () => { S.zoom = 1; render(); });
+  $('sort').addEventListener('change', e => { S.sort = e.target.value; render(); });
+  $('sdates').addEventListener('change', e => { S.showDates = e.target.checked; render(); });
+  $('casc').addEventListener('change', e => { S.cascade = e.target.checked; });
+  let armed = null;
+  $('rst').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if(!armed){ b.textContent = 'Confirmar'; b.classList.add('pri'); armed = setTimeout(() => { armed = null; b.textContent = 'Restablecer todo'; b.classList.remove('pri'); }, 3000); return; }
+    clearTimeout(armed); armed = null; b.textContent = 'Restablecer todo'; b.classList.remove('pri');
+    const keep = {};
+    Object.keys(S.edits).forEach(id => {
+      const bb = baseOf(id);
+      if(bb && bb.added) keep[id] = S.edits[id];                                  // los proyectos nuevos se conservan
+      else if(S.edits[id].notas != null) keep[id] = {notas: S.edits[id].notas};
+    });
+    S.edits = keep; save(); render();
+  });
+  $('exp').addEventListener('click', () => { $('dlgta').value = exportText(); $('dlgmsg').textContent = 'Tabla separada por tabulaciones, lista para pegar en Excel.'; $('dlg').classList.add('on'); $('dlgta').focus(); });
+  $('dlgx').addEventListener('click', () => $('dlg').classList.remove('on'));
+  $('dlg').addEventListener('click', e => { if(e.target === $('dlg')) $('dlg').classList.remove('on'); });
+  $('dlgcp').addEventListener('click', () => {
+    const ta = $('dlgta'); ta.focus(); ta.select();
+    const ok = () => { $('dlgmsg').textContent = 'Copiado.'; };
+    const fb = () => { try{ document.execCommand('copy') ? ok() : ($('dlgmsg').textContent = 'Seleccioná el texto y copiá con Ctrl+C.'); }catch(e){ $('dlgmsg').textContent = 'Seleccioná el texto y copiá con Ctrl+C.'; } };
+    try{ navigator.clipboard.writeText(ta.value).then(ok, fb); }catch(e){ fb(); }
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ if($('dlg').classList.contains('on')) $('dlg').classList.remove('on'); else if(S.sel){ S.sel = null; $('panel').classList.remove('on'); render(); } }
+  });
+
+  const panel = $('panel');
+  panel.addEventListener('click', e => {
+    if(e.target.closest('#pclose')){ S.sel = null; panel.classList.remove('on'); render(); }
+    const dl = e.target.closest('#pdel');
+    if(dl){
+      if(dl.dataset.arm){ deleteProject(S.sel); return; }
+      dl.dataset.arm = '1'; dl.textContent = 'Confirmar eliminación'; dl.classList.add('pri');
+      setTimeout(() => { if(dl.isConnected && dl.dataset.arm){ delete dl.dataset.arm; dl.textContent = 'Eliminar proyecto'; dl.classList.remove('pri'); } }, 3000);
+      return;
+    }
+    const q = e.target.closest('[data-eq]');
+    if(q){ patch(S.sel, {[q.dataset.eq]: null}); render(); return; }
+    if(e.target.closest('#prst')){
+      const nt = S.edits[S.sel] && S.edits[S.sel].notas;
+      delete S.edits[S.sel]; if(nt != null) S.edits[S.sel] = {notas: nt};
+      save(); render();
+    }
+  });
+  let pdirty = false;
+  const later = () => setTimeout(render, 0);
+  panel.addEventListener('focusout', () => { if(pdirty) setTimeout(() => { if(pdirty){ pdirty = false; renderPanel(); } }, 0); });
+  panel.addEventListener('change', e => {
+    const t = e.target;
+    if(t.id === 'pmode'){ setMode(S.sel, t.value); later(); return; }
+    if(t.id === 'p_name'){ patch(S.sel, {name: t.value.trim() || 'Sin nombre'}); later(); return; }
+    if(t.id === 'p_bu'){ patch(S.sel, {bu: t.value}); later(); return; }
+    if(t.id === 'p_num'){ patch(S.sel, {num: t.value.trim() || '—'}); later(); return; }
+    if(t.id === 'p_icp'){ const v = parseFloat(String(t.value).replace(',', '.')); patch(S.sel, {icp: (isNaN(v) || v < 0) ? null : v}); later(); return; }
+    if(t.id === 'p_st'){ setStatus(S.sel, t.value); later(); return; }
+    if(t.id === 'p_fase'){ patch(S.sel, {fase: t.value || null}); later(); return; }
+    if(t.id === 'p_notes') return;
+    if(t.dataset.k){
+      const p = eff(baseOf(S.sel)), k = t.dataset.k;
+      let v = t.value || null;
+      if(OVALL.includes(k) && (!v || v === p[OVDEF(p,k)])) v = null;      // igual al GR anterior: vuelve a seguirlo
+      patch(S.sel, {[k]: v, est: p.est.filter(x => x !== k)});
+      renderRowsOnly(); pdirty = true;      // el diagrama se actualiza al instante; la tarjeta, al salir del campo (así se puede tipear la fecha)
+    }
+  });
+  panel.addEventListener('input', e => {
+    if(e.target.id !== 'p_notes') return;
+    patch(S.sel, {notas: e.target.value});
+    const r = $('prst'); if(r && !(S.edits[S.sel] && Object.keys(S.edits[S.sel]).some(k => k !== 'notas'))) r.disabled = true;
+  });
+  new ResizeObserver(() => { if(!drag) render(); }).observe(chart);
+}
+
+function init(){
+  $('cut').value = S.cut; $('from').value = S.from; $('to').value = S.to;
+  bind(); bindGh(); render(); paintSync();
+  boot();
+}
+init();
+</script>
+</body>
+</html>
