@@ -264,7 +264,7 @@ select.ctl{padding-right:4px}
     </div>
     <div class="tags">
       <span class="src">PMO de BIO4</span>
-      <span class="tag">Prediseño v0.8</span>
+      <span class="tag">Prediseño v0.9</span>
     </div>
   </header>
 
@@ -391,7 +391,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 /* ============ Estado ============ */
 const S = {
   cut:'2026-12-01', from:'2024-10-01', to:'2029-01-01', zoom:1,
-  bu:new Set(['BIO4','BG1','BIOELECTRICA']), st:new Set(['ACTIVO','ON HOLD','CANCELADO','CERRADO']), md:new Set(['4F','FTS','FTC','ND']),
+  bu:new Set(['BIO4','BG1','BIOELECTRICA']), st:new Set(['ACTIVO','ON HOLD','CANCELADO','CERRADO']), md:new Set(['4F','FTS','FTC']),
   sort:'f1', showDates:false, cascade:false, sel:null, edits:{}
 };
 /* ============ Persistencia: GitHub (repositorio privado) + copia directa en Google Drive ============
@@ -909,7 +909,7 @@ async function boot(){
 function eff(b){
   const e = S.edits[b.id];
   const p = Object.assign({}, b, e||{});
-  p.est = (e && e.est) ? e.est : (b.est||[]);
+  p.est = (e && e.est) ? e.est : [];
   return p;
 }
 function patch(id, obj){
@@ -924,7 +924,6 @@ function orderedKeys(p){ return KEYS[p.mode].filter(k => p[k]); }
 const FIDX = {F1:0,F2:1,F23:1,F3:2,F4:3};
 const FASES = {'4F':['F1','F2','F3','F4'],'FTS':['F1','F23','F4'],'FTC':['F1','F4'],'ND':[]};
 const code = p => p.bu + '-' + p.num;
-const xlStatus = p => { const b = baseOf(p.id); return b.stXl || b.st; };
 const validFase = p => !!(p.fase && FASES[p.mode].includes(p.fase));
 function startKeyOf(p, k){
   if(k==='F1') return 'start';
@@ -1026,9 +1025,16 @@ function validate(p){
     if(!p[sk]) out.push({t:'warn', m:`La fase actual (${PHN[p.fase]}) no tiene cargada su fecha de inicio (${knm(sk,p)}).`});
     else if(cur.mismatch) out.push({t:'warn', m:`La fase actual declarada (${PHN[p.fase]}) no coincide con las fechas al corte (${PHN[cur.dk]}). Ajustar las fechas o la fase.`});
   }
+  if((p.st==='ACTIVO' || p.st==='ON HOLD') && p.mode!=='ND'){
+    const cur2 = curOf(p, phasesOf(p, cm), cm);
+    const ck = validFase(p) ? p.fase : (cur2.dk || defs[0][0]), ci = FIDX[ck] ?? 0, miss = [];
+    if(!p.start) miss.push(knm('start',p));
+    defs.forEach(([k, sk, ek]) => { if((FIDX[k] ?? 0) >= ci && !p[ek] && !miss.includes(knm(ek,p))) miss.push(knm(ek,p)); });
+    if(miss.length) out.push({t:'warn', m:'Faltan fechas previstas: ' + (miss.length>1 ? miss.slice(0,-1).join(', ') + ' y ' + miss[miss.length-1] : miss[0]) + '.'});
+  }
   return out;
 }
-const notesOf = p => (p.notes||[]).concat(validate(p));
+const notesOf = p => validate(p);
 
 function labelFor(k, p){
   const m = p.mode;
@@ -1207,10 +1213,10 @@ function rowHTML(p, g){
     if(p.start && inView(D(p.start))) dls += `<span class="dl" style="left:${X(D(p.start),g)-8}px;transform:translateX(-100%)">${fmtS(D(p.start))}</span>`;
     if(p.fin && inView(D(p.fin)) && !(Cd != null && D(p.fin) > Cd)) dls += `<span class="dl" style="left:${X(D(p.fin),g)+16}px">${fmtS(D(p.fin))}</span>`;
   }
-  const empty = !hasSegs && !p.start && !p.fin ? `<span class="nt" style="left:10px;top:18px">${p.user ? 'Sin fechas: cargarlas en la tarjeta del proyecto' : 'Sin fechas en el Excel'}</span>` : '';
+  const empty = !hasSegs && !p.start && !p.fin ? `<span class="nt" style="left:10px;top:18px">${p.user ? 'Sin fechas: cargarlas en la tarjeta del proyecto' : 'Sin fechas cargadas'}</span>` : '';
 
   const wn = warns.length ? `<span class="wn" data-pid="${esc(p.id)}" data-wn="1">${WARN_SVG}${warns.length}</span>` : '';
-  const stTxt = STN[p.st] + (xlStatus(p) !== p.st ? '*' : '');
+  const stTxt = STN[p.st];
   return `<div class="row ${S.sel===p.id?'sel':''}" data-pid="${esc(p.id)}">
     <div class="cl" data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="Abrir detalle de ${esc(p.name)}">
       <span class="bu" style="background:${BUC[p.bu]||'#9AA5B8'}"></span>
@@ -1250,7 +1256,7 @@ function renderFilters(){
     `<button class="chip" data-grp="${grp}" data-v="${v}" aria-pressed="${S[grp].has(v)}">${dot?`<i class="dot" style="background:${dot}"></i>`:''}${lbl} <span class="n">${n}</span></button>`;
   $('fbu').innerHTML = BUS.map(v => chip('bu', v, v, cnt('bu',v), BUC[v])).join('');
   $('fst').innerHTML = ['ACTIVO','ON HOLD','CANCELADO','CERRADO'].map(v => chip('st', v, STN[v], cnt('st',v), STC[v])).join('');
-  $('fmd').innerHTML = ['4F','FTS','FTC','ND'].map(v => chip('md', v, MDN[v], cnt('mode',v))).join('');
+  $('fmd').innerHTML = ['4F','FTS','FTC'].map(v => chip('md', v, MDN[v], cnt('mode',v))).join('');
 }
 
 function renderLegend(n){
@@ -1262,7 +1268,6 @@ function renderLegend(n){
     <span class="lg"><i class="sw" style="background:var(--f4)"></i>F4 Ejecución</span>
     <span class="lg"><i class="sw f23"></i>F2+F3 Fast Track</span>
     <span class="lg"><i class="sw hd"></i>On Hold</span>
-    <span class="lg"><i class="sw nd"></i>Sin desglose</span>
     <span class="lg"><i class="sw pc"></i>Tramo previsto (posterior al corte)</span>
     <span class="lg"><b>Hitos</b></span>
     <span class="lg"><i class="mk done"></i>GR con fecha ≤ corte</span>
@@ -1273,7 +1278,6 @@ function renderLegend(n){
     <span class="lg"><i class="mk cx2">×</i>Cancelación</span>
     <span class="lg"><i class="sw" style="height:0;border-top:2px dotted var(--navy);background:none;border-radius:0;opacity:.6"></i>Brecha hasta el inicio propio de una fase</span>
     <span class="lg"><i class="mk cutm"></i>Corte</span>
-    <span class="lg">* Status distinto al del Excel</span>
     <span class="hint">${n} de ${BASE.length} proyectos · arrastrar rombos, inicios y cierre para ajustar (Shift: mover también lo que sigue)</span>`;
 }
 
@@ -1296,13 +1300,13 @@ function renderPanel(){
   }).join('');
   const notes = notesOf(p);
   const opt = (v, l, sel) => `<option value="${v}"${sel?' selected':''}>${esc(l)}</option>`;
-  const xs = xlStatus(p), fo = FASES[p.mode], vf = validFase(p);
+  const fo = FASES[p.mode], vf = validFase(p);
   let faseCtl, faseHint = '';
   if(p.st==='CERRADO' || !fo.length){
     faseCtl = `<select class="ctl" id="p_fase" disabled><option>${p.st==='CERRADO' ? 'No aplica (cerrado)' : 'Sin desglose de fases'}</option></select>`;
   } else {
     faseCtl = `<select class="ctl" id="p_fase">${opt('', 'Automática · '+cur.dv.text, !vf)}${fo.map(k => opt(k, PHN[k], vf && p.fase===k)).join('')}</select>`;
-    faseHint = vf ? (p.fase===b.fase ? 'Cargada desde el Excel' : 'Definida a mano') : 'Según las fechas y el corte';
+    faseHint = vf ? 'Definida a mano' : 'Según las fechas y el corte';
   }
   const icpTxt = p.icp==null ? 's/d' : String(p.icp).replace('.',',');
   const ae = document.activeElement, fid = (ae && ae.id && el.contains(ae)) ? ae.id : null;
@@ -1321,23 +1325,23 @@ function renderPanel(){
         <label for="p_bu">Negocio</label><select class="ctl" id="p_bu">${BUS.map(v => opt(v, v, v===p.bu)).join('')}</select>
         <label for="p_num">N° de proyecto</label><input class="ctl" id="p_num" type="text" maxlength="14" value="${esc(p.num)}">
         <label for="p_icp">ICP<small>Escala por confirmar</small></label><input class="ctl" id="p_icp" type="number" min="0" step="0.1" placeholder="s/d" value="${p.icp==null?'':p.icp}">
-        <label for="pmode">Recorrido</label><select class="ctl" id="pmode" aria-label="Recorrido del proyecto">${['4F','FTS','FTC','ND'].map(m => opt(m, MDL[m], m===p.mode)).join('')}</select>
+        <label for="pmode">Recorrido</label><select class="ctl" id="pmode" aria-label="Recorrido del proyecto">${['4F','FTS','FTC'].map(m => opt(m, MDL[m], m===p.mode)).join('')}</select>
       </div></div>
       <div class="sec"><h3>Status y fase</h3><div class="fld cfg">
-        <label for="p_st">Status${xs!==p.st?`<small>Excel: ${STN[xs]}</small>`:''}</label>
+        <label for="p_st">Status</label>
         <select class="ctl" id="p_st">${['ACTIVO','ON HOLD','CANCELADO','CERRADO'].map(v => opt(v, STN[v], v===p.st)).join('')}</select>
         <label for="p_fase">Fase actual${faseHint?`<small>${faseHint}</small>`:''}</label>${faseCtl}
       </div></div>
       <div class="sec"><h3>Fechas de inicio y GR</h3>
         <p class="hlp">Cada fase arranca por defecto en el GR anterior. Elegí otra fecha de inicio para separarla; en el diagrama queda una brecha punteada.</p>
         <div class="fld">${fields}</div></div>
-      ${notes.length?`<div class="sec"><h3>Supuestos y alertas</h3><ul class="nl">${notes.map(n => `<li>${n.t==='warn'?WARN_SVG:INFO_SVG}<span>${esc(n.m)}</span></li>`).join('')}</ul></div>`:''}
+      ${notes.length?`<div class="sec"><h3>Alertas y observaciones</h3><ul class="nl">${notes.map(n => `<li>${n.t==='warn'?WARN_SVG:INFO_SVG}<span>${esc(n.m)}</span></li>`).join('')}</ul></div>`:''}
       <div class="sec"><h3>Notas</h3>
         <textarea class="ctl" id="p_notes" rows="4" style="width:100%;height:auto;padding:6px 8px;resize:vertical" placeholder="Notas del proyecto" aria-label="Notas del proyecto">${esc(p.notas||'')}</textarea></div>
     </div>
     <div class="pf">${b.added
       ? '<button class="btn" id="pdel" title="Quita este proyecto del diagrama">Eliminar proyecto</button>'
-      : `<button class="btn" id="prst" ${ed?'':'disabled'} title="Vuelve los datos del proyecto a los del Excel; conserva las notas">Restablecer proyecto</button>`}</div>`;
+      : `<button class="btn" id="prst" ${ed?'':'disabled'} title="Vuelve el proyecto a sus datos de partida, antes de las ediciones; conserva las notas">Restablecer proyecto</button>`}</div>`;
   el.classList.add('on');
   if(fid){
     const n = document.getElementById(fid);
@@ -1400,7 +1404,7 @@ function setMode(id, mode){
 function setStatus(id, st){
   const b = baseOf(id), p = eff(b), o = {st};
   if(st==='CANCELADO' && !(p.cancelAt && p[p.cancelAt])){
-    // sin fecha de cancelación en el Excel: se toma el corte (estimada, se ajusta arrastrando la ×)
+    // sin fecha de cancelación: se toma el corte (estimada, se ajusta arrastrando la ×)
     o.cancelAt = 'fin'; o.cancelAuto = true; o.finPrev = p.fin || null; o.fin = S.cut;
     o.est = Array.from(new Set(p.est.concat('fin')));
   } else if(st!=='CANCELADO' && p.cancelAuto){
@@ -1566,7 +1570,7 @@ function bind(){
     const keep = {};
     Object.keys(S.edits).forEach(id => {
       const bb = baseOf(id);
-      if(bb && bb.added) keep[id] = S.edits[id];                                  // los proyectos nuevos no vienen del Excel: se conservan
+      if(bb && bb.added) keep[id] = S.edits[id];                                  // los proyectos nuevos se conservan
       else if(S.edits[id].notas != null) keep[id] = {notas: S.edits[id].notas};
     });
     S.edits = keep; save(); render();
