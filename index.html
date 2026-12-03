@@ -247,6 +247,28 @@ select.ctl{padding-right:4px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+
+/* Programa y proyectos hijos */
+.row.prog{background:#EEF3FC}.row.prog .cl{background:#EEF3FC}
+.row.prog:hover,.row.prog:hover .cl{background:#E6EEFB}
+.row.prog.sel,.row.prog.sel .cl{background:#DDE8FA}
+.row.child .cl{padding-left:20px}
+.row.child .cl::before{content:'';position:absolute;left:9px;top:0;bottom:0;border-left:2px solid #B9C6DD}
+.row.child.last .cl::before{bottom:50%}
+.row.child .cl::after{content:'';position:absolute;left:9px;top:50%;width:9px;border-top:2px solid #B9C6DD}
+.row.child .bar[data-i="0"],.row.child .bar[data-i="1"]{opacity:.45}
+.bar.f34{background:repeating-linear-gradient(-45deg,#1262D8 0 6px,#00206E 6px 12px)}
+.sw.f34{background:repeating-linear-gradient(-45deg,#1262D8 0 4px,#00206E 4px 8px)}
+.pill.prg{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gr[data-ro],.edge[data-ro],.fin[data-ro]{cursor:default}
+.tg{border:0;background:none;width:18px;height:24px;flex:none;color:var(--navy);cursor:pointer;font-size:12px;padding:0;margin-right:-4px;border-radius:4px}
+.tg:hover{background:#fff}
+.kids{display:flex;flex-direction:column;gap:4px}
+.kid{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);border-radius:6px;background:#fff;padding:5px 8px;cursor:pointer;color:var(--navy)}
+.kid:hover{border-color:var(--navy)}
+.kid b{font:700 12px/16px var(--font)}
+.kid span{font-size:11px;color:var(--ink2)}
+
 /* Hoja de impresión: una página A3 horizontal con lo que muestra el diagrama */
 @page{size:A3 landscape;margin:10mm}
 #psheet{position:absolute;left:-20000px;top:0;width:1500px;visibility:hidden;background:#fff;color:var(--navy);font:400 12px/1.35 var(--font)}
@@ -286,7 +308,7 @@ select.ctl{padding-right:4px}
     </div>
     <div class="tags">
       <span class="src">PMO de BIO4</span>
-      <span class="tag">Prediseño v0.10</span>
+      <span class="tag">Prediseño v0.11</span>
     </div>
   </header>
 
@@ -414,7 +436,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const S = {
   cut:'2026-12-01', from:'2024-10-01', to:'2029-01-01', zoom:1, vz:1,
   bu:new Set(['BIO4','BG1','BIOELECTRICA']), st:new Set(['ACTIVO','ON HOLD','CANCELADO','CERRADO']), md:new Set(['4F','FTS','FTC']),
-  sort:'f1', showDates:false, cascade:false, sel:null, edits:{}
+  sort:'f1', showDates:false, cascade:false, sel:null, edits:{}, open:{}
 };
 /* ============ Persistencia: GitHub (repositorio privado) + copia directa en Google Drive ============
    Un archivo por proyecto: proyectos/<id>.json = {v, base, edits}.
@@ -928,10 +950,31 @@ async function boot(){
   if(G.cfg.token && G.cfg.owner && G.cfg.repo) await pull(); else if(!driveOn()) openCfg();
 }
 
-function eff(b){
+/* Programa: un proyecto con prog:true cuyos proyectos hijos llevan parent:<id del Programa>.
+   Los hijos heredan del Programa el inicio de F1, GR1, GR2 y los inicios propios de F2 y F3; el Programa resume a los hijos. */
+const INH = ['start','gr1','gr2','f2s','f3s'];
+function effRaw(b){
   const e = S.edits[b.id];
   const p = Object.assign({}, b, e||{});
   p.est = (e && e.est) ? e.est : [];
+  return p;
+}
+const inherit = (k, q) => { INH.forEach(f => { k[f] = q[f] || null; }); k.inh = true; k.mode = '4F'; return k; };
+const isCont = b => !!(b.prog && BASE.some(x => x.parent === b.id));
+const projCount = () => BASE.filter(b => !isCont(b)).length;
+function eff(b){
+  const p = effRaw(b), pb = b.parent ? baseOf(b.parent) : null;
+  if(pb){ inherit(p, effRaw(pb)); return p; }
+  if(p.prog){
+    const ks = BASE.filter(x => x.parent === b.id).map(x => inherit(effRaw(x), p));
+    if(ks.length){
+      const live = ks.filter(k => k.st !== 'CANCELADO'), use = live.length ? live : ks;
+      const g3 = use.map(k => k.gr3).filter(Boolean).sort(), fn = use.map(k => k.fin).filter(Boolean).sort();
+      p.cont = true; p.mode = '4F'; p.kids = ks;
+      p.g3a = g3[0] || null; p.g3b = g3[g3.length-1] || null; p.fin = fn[fn.length-1] || null;
+      p.st = ks.some(k => k.st==='ACTIVO') ? 'ACTIVO' : ks.some(k => k.st==='ON HOLD') ? 'ON HOLD' : ks.every(k => k.st==='CANCELADO') ? 'CANCELADO' : 'CERRADO';
+    }
+  }
   return p;
 }
 function patch(id, obj){
@@ -941,7 +984,7 @@ function patch(id, obj){
 const baseOf = id => BASE.find(b => b.id === id);
 
 /* ============ Lógica de fases ============ */
-function orderedKeys(p){ return KEYS[p.mode].filter(k => p[k]); }
+function orderedKeys(p){ return (p.cont ? ['start','gr1','gr2'] : KEYS[p.mode]).filter(k => p[k]); }
 
 const FIDX = {F1:0,F2:1,F23:1,F3:2,F4:3};
 const FASES = {'4F':['F1','F2','F3','F4'],'FTS':['F1','F23','F4'],'FTC':['F1','F4'],'ND':[]};
@@ -1090,14 +1133,29 @@ function geom(wv, z){
 const X = (ms,g) => (ms - g.f)/DAY * g.ppd;
 
 /* ============ Render ============ */
+let VIS_N = 0;
 function visible(){
-  let list = BASE.map(eff).filter(p => S.bu.has(p.bu) && S.st.has(p.st) && S.md.has(p.mode));
+  const all = BASE.map(eff), ids = new Set(all.map(p => p.id));
+  const isKid = p => !!(p.parent && ids.has(p.parent));
+  const pass = p => S.bu.has(p.bu) && S.st.has(p.st) && S.md.has(p.mode);
+  const kids = {}; all.filter(isKid).forEach(p => (kids[p.parent] = kids[p.parent] || []).push(p));
+  let list = all.filter(p => !isKid(p) && (p.cont ? kids[p.id].some(pass) : pass(p)));
   const cmp = {
     f1:(a,b) => (a.start?D(a.start):9e15) - (b.start?D(b.start):9e15) || (b.icp||0)-(a.icp||0),
     icp:(a,b) => (b.icp||-1)-(a.icp||-1),
     bu:(a,b) => a.bu.localeCompare(b.bu) || (b.icp||-1)-(a.icp||-1)
   }[S.sort];
-  return list.sort(cmp);
+  list.sort(cmp);
+  VIS_N = list.reduce((n, p) => n + (p.cont ? kids[p.id].filter(pass).length : 1), 0);
+  const out = [];
+  list.forEach(p => {
+    out.push(p);
+    if(p.cont && S.open[p.id] !== false){
+      const ks = kids[p.id].filter(pass).sort((a,b) => String(a.num).localeCompare(String(b.num), undefined, {numeric:true}));
+      ks.forEach((k, i) => { k.lastKid = i === ks.length-1; out.push(k); });
+    }
+  });
+  return out;
 }
 
 const WARN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="#F5A623"/><path d="M8 6v4M8 11.6v.8" stroke="#00206E" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -1159,6 +1217,7 @@ function rowHTML(p, g){
   const cm = D(S.cut), cx = X(cm,g);
   const segs = phasesOf(p, cm), cur = curOf(p, segs, cm), warns = notesOf(p).filter(n => n.t==='warn');
   let bars='', marks='', lab=[];
+  const dh = k => (p.inh && INH.includes(k)) ? 'data-ro="1"' : `data-pid="${esc(p.id)}" data-h="${k}"`;
   segs.forEach((sg,i) => {
     if(sg.bad) return;
     const x0 = X(sg.s,g), x1 = X(sg.e,g);
@@ -1201,14 +1260,14 @@ function rowHTML(p, g){
       marks += `<div class="cx" data-pid="${esc(p.id)}" data-h="${k}" style="left:${x}px">×</div>`;
       if(k !== 'fin') lab.push({x, text:k.toUpperCase()+(S.showDates?' · '+fmtS(ms):''), k});
     } else if(k==='start' || OVALL.includes(k)){
-      marks += `<div class="edge${p.est.includes(k)?' est':''}" data-pid="${esc(p.id)}" data-h="${k}" style="left:${x}px"></div>`;
+      marks += `<div class="edge${p.est.includes(k)?' est':''}" ${dh(k)} style="left:${x}px"></div>`;
     } else if(k==='fin'){
       marks += `<div class="fin" data-pid="${esc(p.id)}" data-h="fin" style="left:${x}px"></div>`;
     } else {
       const c = ['gr'];
       if(p.pend && p.pend.includes(k)) c.push('pend'); else if(ms <= cm) c.push('done');
       if(p.est.includes(k)) c.push('est');
-      marks += `<div class="${c.join(' ')}" data-pid="${esc(p.id)}" data-h="${k}" style="left:${x}px"></div>`;
+      marks += `<div class="${c.join(' ')}" ${dh(k)} style="left:${x}px"></div>`;
       lab.push({x, text:k.toUpperCase()+(S.showDates?' · '+fmtS(ms):''), k});
     }
   });
@@ -1239,7 +1298,7 @@ function rowHTML(p, g){
 
   const wn = warns.length ? `<span class="wn" data-pid="${esc(p.id)}" data-wn="1">${WARN_SVG}${warns.length}</span>` : '';
   const stTxt = STN[p.st];
-  return `<div class="row ${S.sel===p.id?'sel':''}" data-pid="${esc(p.id)}">
+  return `<div class="row${S.sel===p.id?' sel':''}${p.inh?' child':''}${p.lastKid?' last':''}" data-pid="${esc(p.id)}">
     <div class="cl" data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="Abrir detalle de ${esc(p.name)}">
       <span class="bu" style="background:${BUC[p.bu]||'#9AA5B8'}"></span>
       <div class="pj"><div class="pn" title="${esc(p.name)}">${esc(p.name)}</div>
@@ -1249,8 +1308,93 @@ function rowHTML(p, g){
     <div class="ct" style="width:${g.W}px">${bars}${marks}${labs}${dls}${empty}</div></div>`;
 }
 
+/* ============ Programa: fila resumen ============ */
+function progCur(p, cm){
+  if(p.st==='CERRADO') return '';
+  if(p.st==='CANCELADO') return 'Cancelado';
+  const s = D(p.start), a = D(p.gr1), b = D(p.gr2), x = D(p.g3a), y = D(p.g3b), z = D(p.fin);
+  if(s!=null && cm < s) return 'No iniciado';
+  if(a!=null && cm <= a) return PHN.F1;
+  if(b!=null && cm <= b) return PHN.F2;
+  if(x==null || cm <= x) return PHN.F3;
+  if(y!=null && y > x && cm < y) return 'F3+F4 · en transición';
+  if(z!=null && cm > z) return PHS.F4 + ' · cierre vencido';
+  return PHN.F4;
+}
+function progNotes(p){
+  const out = [], b = D(p.gr2);
+  const sg = p.kids.filter(k => !k.gr3).length;
+  if(sg) out.push({t:'warn', m:`${sg} ${sg>1?'proyectos sin GR3 cargado':'proyecto sin GR3 cargado'}: el resumen del Programa queda incompleto.`});
+  p.kids.forEach(k => { if(b!=null && k.gr3 && D(k.gr3) < b) out.push({t:'warn', m:`${k.num}: su GR3 (${fmt(D(k.gr3))}) es anterior al GR2 del Programa (${fmt(b)}).`}); });
+  return out;
+}
+function progRowHTML(p, g){
+  const cm = D(S.cut), cx = X(cm, g), open = S.open[p.id] !== false, n = p.kids.length;
+  const x = d => X(D(d), g);
+  const segs = [], add = (k, s, e) => { if(s && e && D(e) > D(s)) segs.push({k, s, e}); };
+  add('F1', p.start, p.gr1); add('F2', p.gr1, p.gr2);
+  if(p.g3a && p.g3b){ add('F3', p.gr2, p.g3a); add('F34', p.g3a, p.g3b); add('F4', p.g3b, p.fin); } else add('F3', p.gr2, p.fin);
+  let bars = '';
+  segs.forEach(sg => {
+    const x0 = x(sg.s), x1 = x(sg.e), L = Math.max(0, x0), R = Math.min(g.W, x1);
+    if(R <= L) return;
+    const bx = L + 1, bw = Math.max(2, R - L - 2), k = sg.k;
+    let txt = '';
+    if(k==='F34') txt = bw >= 56 ? 'F3+F4' : '';
+    else if(k==='F3' && bw >= n.toString().length*7 + 130) txt = 'F3 · ' + n + ' proyectos';
+    else if(k==='F4' && bw >= 230) txt = 'F4 · Ejecución · hasta el último cierre';
+    else txt = pickLabel({k}, bw);
+    let lc = 'lbl';
+    if(txt && k==='F34') lc = 'lbl pill2';
+    else if(txt && (k==='F3' || k==='F4')){ const a = bx + 10, b2 = a + txt.length*6.7; if(cx >= b2+4) lc = 'lbl w'; else if(cx > a-2) lc = 'lbl pill2'; }
+    const bg = k==='F34' ? '' : `background:${COL[k]};`;
+    const ov = cx < bx+bw ? `<i class="after" style="left:${Math.max(0, cx-bx)}px"></i>` : '';
+    bars += `<div class="bar${k==='F34'?' f34':''}" data-pid="${esc(p.id)}" data-pg="${k}" data-s="${sg.s}" data-e="${sg.e}" style="left:${bx}px;width:${bw}px;${bg}">${ov}${txt?`<span class="${lc}">${esc(txt)}</span>`:''}</div>`;
+  });
+  let marks = '', lab = [];
+  const inView = ms => ms >= g.f && ms <= g.t;
+  const own = (k, nm) => { if(!p[k] || !inView(D(p[k]))) return; const ms = D(p[k]);
+    if(k==='start') marks += `<div class="edge" data-pid="${esc(p.id)}" data-h="start" style="left:${x(p[k])}px"></div>`;
+    else { marks += `<div class="gr${ms<=cm?' done':''}" data-pid="${esc(p.id)}" data-h="${k}" style="left:${x(p[k])}px"></div>`; lab.push({x:x(p[k]), text:nm + (S.showDates ? ' · ' + fmtS(ms) : '')}); } };
+  own('start'); own('gr1','GR1'); own('gr2','GR2');
+  const live = p.kids.filter(k => k.st !== 'CANCELADO' && k.gr3 && inView(D(k.gr3)));
+  live.forEach(k => { marks += `<div class="gr${D(k.gr3)<=cm?' done':''}" data-ro="1" style="left:${x(k.gr3)}px"></div>`; });
+  if(p.g3a && p.g3b){
+    const xa = x(p.g3a), xb = x(p.g3b), ta = '1.º GR3 · ' + fmtS(D(p.g3a)), tb = 'Últ. GR3 · ' + fmtS(D(p.g3b));
+    if(p.g3a === p.g3b) lab.push({x:xa, text:'GR3 · ' + fmtS(D(p.g3a))});
+    else if(Math.abs(xb - xa) < (ta.length + tb.length)*3.3 + 12) lab.push({x:(xa+xb)/2, text:'GR3 · ' + fmtS(D(p.g3a)) + ' → ' + fmtS(D(p.g3b))});
+    else { lab.push({x:xa, text:ta}); lab.push({x:xb, text:tb}); }
+  }
+  if(p.fin && inView(D(p.fin))){
+    const fx = x(p.fin), room = fx + 14 + 92 <= g.W;      // si no hay lugar a la derecha de la bandera, el texto va arriba, alineado a su izquierda
+    marks += `<div class="fin" data-ro="1" style="left:${fx}px"></div>` + (room
+      ? `<span class="nt" style="left:${fx+14}px">Cierre ${fmtS(D(p.fin))}</span>`
+      : `<span class="grl" style="left:${fx+10}px;top:1px;transform:translateX(-100%)">Cierre ${fmtS(D(p.fin))}</span>`);
+  }
+  lab.sort((a,b) => a.x - b.x);
+  let tr = -1e9, br = -1e9, labs = '';
+  lab.forEach(it => {
+    const w = it.text.length*6.6 + 6, l = it.x - w/2, r = it.x + w/2;
+    let top;
+    if(l > tr + 3){ top = 1; tr = r; } else if(l > br + 3){ top = 40; br = r; } else return;
+    labs += `<span class="grl" style="left:${it.x}px;top:${top}px">${esc(it.text)}</span>`;
+  });
+  const cur = progCur(p, cm), warns = progNotes(p).length;
+  const wn = warns ? `<span class="wn" data-pid="${esc(p.id)}" data-wn="1">${WARN_SVG}${warns}</span>` : '';
+  const icp = p.icp==null ? 's/d' : String(p.icp).replace('.', ',');
+  return `<div class="row prog${S.sel===p.id?' sel':''}" data-pid="${esc(p.id)}">
+    <div class="cl" data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="Abrir detalle del Programa ${esc(p.name)}">
+      <span class="bu" style="background:${BUC[p.bu]||'#9AA5B8'}"></span>
+      <button class="tg" type="button" data-tg="${esc(p.id)}" aria-expanded="${open}" title="${open?'Contraer':'Expandir'} los proyectos del Programa">${open?'▾':'▸'}</button>
+      <div class="pj"><div class="pn" title="${esc(p.name)}">${esc(p.name)}</div>
+        <div class="pm"><span>${p.bu} · ${esc(p.num)} · ICP ${icp}</span><span class="pill prg" title="Programa de ${n} proyectos">${n} proyectos</span>${wn}</div></div>
+      <div class="stc"><div class="s1"><i class="dot" style="background:${STC[p.st]}"></i>${STN[p.st]}</div><div class="s2" title="${esc(cur)}">${esc(cur)}&nbsp;</div></div>
+    </div>
+    <div class="ct" style="width:${g.W}px">${bars}${marks}${labs}</div></div>`;
+}
+
 function rowsHTML(g, list){
-  return list.map(p => rowHTML(p, g)).join('');
+  return list.map(p => p.cont ? progRowHTML(p, g) : rowHTML(p, g)).join('');
 }
 
 function chartHTML(g, list, pr){
@@ -1264,7 +1408,7 @@ function render(){
   inner.style.width = (LEFT + g.W) + 'px';
   inner.style.zoom = (S.vz || 1) === 1 ? '' : String(S.vz);
   inner.innerHTML = chartHTML(g, list);
-  renderFilters(); renderLegend(list.length);
+  renderFilters(); renderLegend(VIS_N);
   if(S.sel) renderPanel();
   $('zout').disabled = S.zoom <= 1 && S.vz <= VZ[VZ.length-1];
   $('zin').disabled = S.zoom >= 6;
@@ -1277,7 +1421,7 @@ function renderRowsOnly(){
 }
 
 function renderFilters(){
-  const all = BASE.map(eff);
+  const all = BASE.map(eff).filter(p => !p.cont);       // el Programa no cuenta como proyecto: cuentan sus proyectos
   const cnt = (f,v) => all.filter(p => p[f]===v).length;
   const chip = (grp, v, lbl, n, dot) =>
     `<button class="chip" data-grp="${grp}" data-v="${v}" aria-pressed="${S[grp].has(v)}">${dot?`<i class="dot" style="background:${dot}"></i>`:''}${lbl} <span class="n">${n}</span></button>`;
@@ -1294,6 +1438,7 @@ function renderLegend(n){
     <span class="lg"><i class="sw" style="background:var(--f3)"></i>F3 Planificación</span>
     <span class="lg"><i class="sw" style="background:var(--f4)"></i>F4 Ejecución</span>
     <span class="lg"><i class="sw f23"></i>F2+F3 Fast Track</span>
+    ${BASE.some(isCont) ? '<span class="lg"><i class="sw f34"></i>F3+F4 · tramo mixto del Programa</span>' : ''}
     <span class="lg"><i class="sw hd"></i>On Hold</span>
     <span class="lg"><i class="sw pc"></i>Tramo previsto (posterior al corte)</span>
     <span class="lg"><b>Hitos</b></span>
@@ -1305,25 +1450,27 @@ function renderLegend(n){
     <span class="lg"><i class="mk cx2">×</i>Cancelación</span>
     <span class="lg"><i class="sw" style="height:0;border-top:2px dotted var(--navy);background:none;border-radius:0;opacity:.6"></i>Brecha hasta el inicio propio de una fase</span>
     <span class="lg"><i class="mk cutm"></i>Corte</span>
-    <span class="hint">${n} de ${BASE.length} proyectos · arrastrar rombos, inicios y cierre para ajustar (Shift: mover también lo que sigue)</span>`;
+    <span class="hint">${n} de ${projCount()} proyectos · arrastrar rombos, inicios y cierre para ajustar (Shift: mover también lo que sigue)</span>`;
 }
 
 /* ============ Panel de detalle ============ */
 function renderPanel(){
   const el = $('panel'), b = baseOf(S.sel);
   if(!b){ el.classList.remove('on'); return; }
+  if(eff(b).cont) return renderProgPanel(b);
   const p = eff(b), ed = S.edits[b.id] && Object.keys(S.edits[b.id]).some(k => k !== 'notas'), cm = D(S.cut);
   const segs = phasesOf(p, cm), cur = curOf(p, segs, cm);
   const fields = fieldList(p).filter(f => !(f.k==='fin' && p.st==='CANCELADO' && p.cancelAt!=='fin')).map(f => {
-    const k = f.k, [l, sub] = labelFor(k, p), own = !!p[k], isS = !!f.df;
+    const k = f.k, [l, sub] = labelFor(k, p), own = !!p[k], isS = !!f.df, lock = p.inh && INH.includes(k);
     const val = isS ? (p[k] || p[f.df] || '') : (p[k] || '');
     const mk = f.ph ? `<i class="sq" style="background:${COL[f.ph]}"></i>` : '<i class="dm"></i>';
     let tag = '';
-    if(p.est.includes(k)) tag = '<span class="e">estimada</span>';
+    if(lock) tag = '<span class="f">heredado del Programa</span>';
+    else if(p.est.includes(k)) tag = '<span class="e">estimada</span>';
     else if(isS && !own) tag = `<span class="f">sigue a ${KN[f.df]}</span>`;
     else if(isS) tag = `<span class="e">propia</span> <button class="lnk" type="button" data-eq="${k}">igualar a ${KN[f.df]}</button>`;
     return `<label for="f_${k}">${mk}${l}${sub?`<small>${sub}</small>`:''}</label>
-      <div><input class="ctl${isS && !own ? ' fol' : ''}" style="width:100%" id="f_${k}" type="date" data-k="${k}" value="${val}">${tag?`<div class="ft">${tag}</div>`:''}</div>`;
+      <div><input class="ctl${isS && !own ? ' fol' : ''}" style="width:100%" id="f_${k}" type="date" data-k="${k}" value="${val}"${lock ? ' disabled' : ''}>${tag?`<div class="ft">${tag}</div>`:''}</div>`;
   }).join('');
   const notes = notesOf(p);
   const opt = (v, l, sel) => `<option value="${v}"${sel?' selected':''}>${esc(l)}</option>`;
@@ -1347,12 +1494,13 @@ function renderPanel(){
         <span class="pill">ICP ${icpTxt}</span>
         ${cur.text?`<span class="pill">${esc(cur.text)}</span>`:''}
       </div>
+      ${p.inh && baseOf(b.parent) ? `<div class="sec"><p class="hlp">Proyecto del Programa <button class="lnk" type="button" data-gp="${esc(b.parent)}">${esc(code(eff(baseOf(b.parent))))} · ${esc(eff(baseOf(b.parent)).name)}</button>. El inicio de F1, GR1 y GR2 se editan en el Programa; acá, GR3, F4 y cierre.</p></div>` : ''}
       <div class="sec"><h3>Datos del proyecto</h3><div class="fld cfg">
         <label for="p_name">Nombre</label><input class="ctl" id="p_name" type="text" maxlength="70" value="${esc(p.name)}">
         <label for="p_bu">Negocio</label><select class="ctl" id="p_bu">${BUS.map(v => opt(v, v, v===p.bu)).join('')}</select>
         <label for="p_num">N° de proyecto</label><input class="ctl" id="p_num" type="text" maxlength="14" value="${esc(p.num)}">
         <label for="p_icp">ICP<small>Escala por confirmar</small></label><input class="ctl" id="p_icp" type="number" min="0" step="0.1" placeholder="s/d" value="${p.icp==null?'':p.icp}">
-        <label for="pmode">Recorrido</label><select class="ctl" id="pmode" aria-label="Recorrido del proyecto">${['4F','FTS','FTC'].map(m => opt(m, MDL[m], m===p.mode)).join('')}</select>
+        <label for="pmode">Recorrido</label><select class="ctl" id="pmode" aria-label="Recorrido del proyecto"${p.inh ? ' disabled' : ''}>${['4F','FTS','FTC'].map(m => opt(m, MDL[m], m===p.mode)).join('')}</select>
       </div></div>
       <div class="sec"><h3>Status y fase</h3><div class="fld cfg">
         <label for="p_st">Status</label>
@@ -1366,7 +1514,7 @@ function renderPanel(){
       <div class="sec"><h3>Notas</h3>
         <textarea class="ctl" id="p_notes" rows="4" style="width:100%;height:auto;padding:6px 8px;resize:vertical" placeholder="Notas del proyecto" aria-label="Notas del proyecto">${esc(p.notas||'')}</textarea></div>
     </div>
-    <div class="pf">${b.added
+    <div class="pf">${(b.added || b.parent)
       ? '<button class="btn" id="pdel" title="Quita este proyecto del diagrama">Eliminar proyecto</button>'
       : `<button class="btn" id="prst" ${ed?'':'disabled'} title="Vuelve el proyecto a sus datos de partida, antes de las ediciones; conserva las notas">Restablecer proyecto</button>`}</div>`;
   el.classList.add('on');
@@ -1374,6 +1522,66 @@ function renderPanel(){
     const n = document.getElementById(fid);
     if(n && !n.disabled){ n.focus({preventScroll:true}); try{ if(fsel && n.setSelectionRange) n.setSelectionRange(fsel[0], fsel[1]); }catch(e){} }
   }
+}
+
+function renderProgPanel(b){
+  const el = $('panel'), p = eff(b), cm = D(S.cut), cur = progCur(p, cm), n = p.kids.length;
+  const ed = S.edits[b.id] && Object.keys(S.edits[b.id]).some(k => k !== 'notas');
+  const opt = (v, l, sel) => `<option value="${v}"${sel?' selected':''}>${esc(l)}</option>`;
+  const fld = (k, l, mk) => `<label for="f_${k}">${mk}${l}</label><div><input class="ctl" style="width:100%" id="f_${k}" type="date" data-k="${k}" value="${p[k] || ''}"></div>`;
+  const kids = p.kids.slice().sort((a,c) => String(a.num).localeCompare(String(c.num), undefined, {numeric:true}));
+  const kl = kids.map(k => `<button class="kid" type="button" data-gp="${esc(k.id)}"><b>${esc(k.num)} · ${esc(k.name)}</b><span>${STN[k.st]} · GR3 ${k.gr3 ? fmtS(D(k.gr3)) : 's/f'} · Cierre ${k.fin ? fmtS(D(k.fin)) : 's/f'}</span></button>`).join('');
+  const notes = progNotes(p), icp = p.icp==null ? 's/d' : String(p.icp).replace('.', ',');
+  const ae = document.activeElement, fid = (ae && ae.id && el.contains(ae)) ? ae.id : null;
+  let fsel = null; try{ if(fid && typeof ae.selectionStart === 'number') fsel = [ae.selectionStart, ae.selectionEnd]; }catch(e){}
+  el.innerHTML = `
+    <div class="ph"><div class="t"><div class="c">Programa · ${esc(code(p))}</div><h2>${esc(p.name)}</h2></div>
+      <button class="x" id="pclose" aria-label="Cerrar detalle">×</button></div>
+    <div class="pb">
+      <div class="kv">
+        <span class="pill"><i class="dot" style="background:${STC[p.st]};margin-right:5px"></i>${STN[p.st]}</span>
+        <span class="pill">ICP ${icp}</span>
+        <span class="pill prg">${n} proyectos</span>
+        ${cur?`<span class="pill">${esc(cur)}</span>`:''}
+      </div>
+      <div class="sec"><h3>Datos del Programa</h3><div class="fld cfg">
+        <label for="p_name">Nombre</label><input class="ctl" id="p_name" type="text" maxlength="70" value="${esc(p.name)}">
+        <label for="p_bu">Negocio</label><select class="ctl" id="p_bu">${BUS.map(v => opt(v, v, v===p.bu)).join('')}</select>
+        <label for="p_num">N° de Programa</label><input class="ctl" id="p_num" type="text" maxlength="14" value="${esc(p.num)}">
+        <label for="p_icp">ICP<small>Escala por confirmar</small></label><input class="ctl" id="p_icp" type="number" min="0" step="0.1" placeholder="s/d" value="${p.icp==null?'':p.icp}">
+      </div>
+      <p class="hlp" style="margin-top:8px">El status, la fase y el cierre del Programa se calculan solos a partir de sus proyectos.</p></div>
+      <div class="sec"><h3>Fechas compartidas</h3>
+        <p class="hlp">Las heredan los ${n} proyectos. Después de GR2, cada proyecto tiene sus propios GR3, F4 y cierre.</p>
+        <div class="fld">${fld('start','Inicio F1','<i class="sq" style="background:'+COL.F1+'"></i>')}${fld('gr1','GR1','<i class="dm"></i>')}${fld('gr2','GR2','<i class="dm"></i>')}</div></div>
+      <div class="sec"><h3>Proyectos del Programa</h3><div class="kids">${kl}</div></div>
+      ${notes.length?`<div class="sec"><h3>Alertas y observaciones</h3><ul class="nl">${notes.map(x => `<li>${x.t==='warn'?WARN_SVG:INFO_SVG}<span>${esc(x.m)}</span></li>`).join('')}</ul></div>`:''}
+      <div class="sec"><h3>Notas</h3>
+        <textarea class="ctl" id="p_notes" rows="4" style="width:100%;height:auto;padding:6px 8px;resize:vertical" placeholder="Notas del Programa" aria-label="Notas del Programa">${esc(p.notas||'')}</textarea></div>
+    </div>
+    <div class="pf"><button class="btn" id="padd" type="button" title="Agrega un proyecto al Programa, con las fechas del último">Agregar proyecto</button>
+      <button class="btn" id="prst" ${ed?'':'disabled'} title="Vuelve el Programa a sus datos de partida; conserva las notas">Restablecer Programa</button></div>`;
+  el.classList.add('on');
+  if(fid){
+    const nn = document.getElementById(fid);
+    if(nn && !nn.disabled){ nn.focus({preventScroll:true}); try{ if(fsel && nn.setSelectionRange) nn.setSelectionRange(fsel[0], fsel[1]); }catch(e){} }
+  }
+}
+function addKid(pid){
+  const pb = baseOf(pid); if(!pb) return;
+  const p = eff(pb), ks = (p.kids || []).slice().sort((a,c) => String(a.num).localeCompare(String(c.num), undefined, {numeric:true}));
+  const nn = i => String(i).padStart(2, '0'), idOf = i => p.bu + '-' + p.num + '.' + nn(i);
+  let n = ks.length + 1; while(BASE.some(x => x.id === idOf(n))) n++;
+  const last = ks[ks.length-1];
+  const b = {id:idOf(n), ord:Math.max(0, ...BASE.map(x => x.ord || 0)) + 1, bu:p.bu, num:p.num + '.' + nn(n), name:'Nombre ' + n, icp:null, st:'ACTIVO', mode:'4F', user:true, added:true, parent:pid,
+             start:p.start || null, gr1:p.gr1 || null, gr2:p.gr2 || null, gr3:last ? last.gr3 : null, fin:last ? last.fin : null, notas:'Datos provisorios: ajustar nombre, GR3 y cierre.'};
+  BASE.push(b);
+  S.open[pid] = true; S.bu.add(b.bu); S.st.add('ACTIVO'); S.md.add('4F');
+  S.sel = b.id; save(); render();
+  setTimeout(() => {
+    const r = document.querySelector('.row[data-pid="'+b.id+'"]'); if(r) r.scrollIntoView({block:'nearest'});
+    const nm = $('p_name'); if(nm){ nm.focus(); nm.select(); }
+  }, 60);
 }
 
 function newProject(){
@@ -1390,7 +1598,7 @@ function newProject(){
   }, 60);
 }
 function deleteProject(id){
-  const i = BASE.findIndex(b => b.id === id); if(i < 0 || !BASE[i].added) return;
+  const i = BASE.findIndex(b => b.id === id); if(i < 0 || !(BASE[i].added || BASE[i].parent)) return;
   BASE.splice(i, 1); delete S.edits[id];
   if(S.sel === id){ S.sel = null; $('panel').classList.remove('on'); }
   save(); render();
@@ -1510,8 +1718,14 @@ function hideTip(){ $('tip').style.display = 'none'; }
 function tipFor(target){
   const pid = target.dataset.pid; if(!pid) return null;
   const p = eff(baseOf(pid)), cm = D(S.cut);
+  if(target.dataset.pg){
+    const k = target.dataset.pg, s = D(target.dataset.s), e = D(target.dataset.e), n = p.kids ? p.kids.length : 0;
+    const title = k==='F34' ? 'F3+F4 · en transición' : k==='F3' ? 'F3 · Planificación' : k==='F4' ? 'F4 · Ejecución' : PHN[k];
+    const sub = k==='F34' ? 'Algunos proyectos ya están en ejecución y otros siguen en planificación.' : k==='F3' ? `Los ${n} proyectos en planificación, hasta el primer GR3.` : k==='F4' ? `Los ${n} proyectos en ejecución, hasta el cierre del último.` : 'Fase compartida por todo el Programa.';
+    return `<b>${esc(p.name)}</b><div class="m">Programa ${p.bu}-${p.num}</div><div class="r"><b>${title}</b>${fmt(s)} → ${fmt(e)} · ${nDays(s,e)} días</div><div class="m">${sub}</div>`;
+  }
   if(target.dataset.wn){
-    const w = notesOf(p).filter(n => n.t==='warn');
+    const w = (p.cont ? progNotes(p) : notesOf(p)).filter(n => n.t==='warn');
     return `<b>Alertas · ${esc(p.name)}</b>` + w.map(n => `<div class="r">${esc(n.m)}</div>`).join('') + '<div class="q">Clic en la fila para ver el detalle.</div>';
   }
   if(target.dataset.h){
@@ -1534,7 +1748,13 @@ function exportText(){
   const head = ['Código','Proyecto','Negocio','Status','ICP','Fase actual','Recorrido','Inicio F1','GR1','Inicio F2','GR2','Inicio F3','GR3','Inicio F4','Cierre','Notas'];
   const f = s => s ? fmt(D(s)) : '';
   const cm = D(S.cut);
-  const rows = BASE.map(eff).map(p => {
+  const all = BASE.map(eff), ids = new Set(all.map(q => q.id)), seq = [];
+  all.filter(q => !(q.parent && ids.has(q.parent))).forEach(q => {
+    seq.push(q);
+    if(q.cont) q.kids.slice().sort((a,c) => String(a.num).localeCompare(String(c.num), undefined, {numeric:true})).forEach(k => seq.push(k));
+  });
+  const rows = seq.map(p => {
+    if(p.cont) return [code(p), p.name, p.bu, STN[p.st], p.icp==null?'':String(p.icp).replace('.',','), progCur(p, cm), 'Programa (' + p.kids.length + ' proyectos)', f(p.start), f(p.gr1), f(p.gr1), f(p.gr2), f(p.gr2), '', '', f(p.fin), (p.notas||'').replace(/\s+/g,' ').trim()].join('\t');
     const ks = KEYS[p.mode], cur = curOf(p, phasesOf(p, cm), cm), m = p.mode;
     const v = k => ks.includes(k) ? f(p[k]) : '';
     const i2 = (m==='4F' || m==='FTS') ? f(p.f2s || p.gr1) : '';
@@ -1560,7 +1780,7 @@ function buildPrint(){
   sh.innerHTML = `<div class="ps-h">${logo ? `<img src="${logo.getAttribute('src')}" alt="BIO4">` : ''}<div class="vr"></div>
       <div><h1>Portfolio Project Time Line</h1><p>Diagrama de Gantt por fases y Status</p></div>
       <div class="ps-m"><b>Fecha de corte ${fmt(D(S.cut))}</b>
-        <span>${list.length} de ${BASE.length} proyectos · Negocio: ${setTxt(S.bu, BUS, v => v)} · Status: ${setTxt(S.st, ['ACTIVO','ON HOLD','CANCELADO','CERRADO'], v => STN[v])} · Recorrido: ${setTxt(S.md, ['4F','FTS','FTC'], v => MDN[v])}</span>
+        <span>${VIS_N} de ${projCount()} proyectos · Negocio: ${setTxt(S.bu, BUS, v => v)} · Status: ${setTxt(S.st, ['ACTIVO','ON HOLD','CANCELADO','CERRADO'], v => STN[v])} · Recorrido: ${setTxt(S.md, ['4F','FTS','FTC'], v => MDN[v])}</span>
         <span>PMO de BIO4 · Emitido el ${hoy}</span></div></div>
     <div class="ps-c"><div class="inner"></div></div>
     <div class="ps-l legend">${lg.innerHTML}</div>`;
@@ -1604,6 +1824,8 @@ function bind(){
   window.addEventListener('pointercancel', endDrag);
 
   chart.addEventListener('click', e => {
+    const tg = e.target.closest('[data-tg]');
+    if(tg){ const id = tg.dataset.tg; S.open[id] = S.open[id] === false; render(); return; }
     if(e.target.closest('[data-h]')) return;
     const r = e.target.closest('.row'); if(!r) return;
     S.sel = r.dataset.pid; render();
@@ -1613,7 +1835,7 @@ function bind(){
   });
   chart.addEventListener('pointermove', e => {
     if(drag) return;
-    const t = e.target.closest('[data-h],[data-i],[data-wn]');
+    const t = e.target.closest('[data-h],[data-i],[data-wn],[data-pg]');
     const html = t ? tipFor(t) : null;
     if(html) showTip(html, e.clientX, e.clientY); else hideTip();
   });
@@ -1673,6 +1895,9 @@ function bind(){
       setTimeout(() => { if(dl.isConnected && dl.dataset.arm){ delete dl.dataset.arm; dl.textContent = 'Eliminar proyecto'; dl.classList.remove('pri'); } }, 3000);
       return;
     }
+    const gp = e.target.closest('[data-gp]');
+    if(gp){ S.sel = gp.dataset.gp; render(); const r = document.querySelector('.row[data-pid="' + S.sel + '"]'); if(r) r.scrollIntoView({block:'nearest'}); return; }
+    if(e.target.closest('#padd')){ addKid(S.sel); return; }
     const q = e.target.closest('[data-eq]');
     if(q){ patch(S.sel, {[q.dataset.eq]: null}); render(); return; }
     if(e.target.closest('#prst')){
